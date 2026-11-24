@@ -149,6 +149,7 @@ body.calm *{animation:none!important;transition:none!important}
 <header class="bar">
   <button class="logo" id="homeBtn">Pulau Ilmu</button>
   <div class="who" id="who"></div>
+  <button class="chip" id="mus" aria-pressed="true">Muzik</button>
   <button class="chip" id="snd" aria-pressed="true">Suara</button>
   <button class="chip" id="calm" aria-pressed="false">Mod tenang</button>
   <button class="chip" id="par">Ibu bapa</button>
@@ -157,7 +158,7 @@ body.calm *{animation:none!important;transition:none!important}
 <script>
 {
 const KEY='pulauIlmu.v1';
-let S={profiles:{},current:null,calm:false,sound:true};
+let S={profiles:{},current:null,calm:false,sound:true,music:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=q=>document.querySelector(q),app=$('#app');
@@ -241,7 +242,40 @@ function say(t,lang){if(!S.sound)return;try{speechSynthesis.cancel();const u=new
   const v=en?voices.find(v=>/^en/i.test(v.lang)):(voices.find(v=>/^ms/i.test(v.lang))||voices.find(v=>/^id/i.test(v.lang)));
   if(v){u.voice=v;u.lang=v.lang}else u.lang=en?'en-GB':'ms-MY';u.pitch=1.7;u.rate=.98;speechSynthesis.speak(u)}catch(e){}}
 let ac;
-function sfx(kind){if(!S.sound||S.calm)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const notes=kind==='ok'?[523,659,784]:kind==='win'?[523,659,784,1047]:[294,220];const t0=ac.currentTime;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;o.type=kind==='no'?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+const actx=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+/* ---------- Muzik latar asli (dijana, bukan rakaman) ---------- */
+const SC=[0,2,4,7,9,12,14,16,19];
+const THEME={
+  map:{root:60,bpm:104,w:'triangle',m:[0,-1,2,3,4,-1,3,2,1,-1,2,-1,0,-1,-1,-1]},
+  bm:{root:65,bpm:100,w:'triangle',m:[2,3,4,-1,4,3,2,-1,1,2,3,-1,2,-1,0,-1]},
+  mt:{root:67,bpm:112,w:'square',m:[0,2,4,2,5,4,2,-1,3,2,1,2,0,-1,-1,-1]},
+  bi:{root:62,bpm:108,w:'sine',m:[4,-1,3,-1,2,-1,4,-1,5,-1,4,3,2,-1,-1,-1]},
+  sn:{root:69,bpm:96,w:'sine',glide:1,m:[0,4,-1,5,-1,4,2,-1,3,-1,6,-1,4,-1,-1,-1]},
+  pi:{root:63,bpm:84,w:'sine',m:[2,-1,-1,3,4,-1,-1,-1,3,-1,2,-1,1,-1,-1,-1]}};
+const PROG=[0,9,5,7],hz=n=>440*2**((n-69)/12);
+const M={theme:null,step:0,next:0,timer:null,gain:null,streak:0,noise:null};
+function tone(f,t,d,w,v,glide){const c=actx(),o=c.createOscillator(),g=c.createGain();o.type=w;o.frequency.setValueAtTime(glide?f*.7:f,t);if(glide)o.frequency.exponentialRampToValueAtTime(f,t+.08);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(M.gain);o.start(t);o.stop(t+d+.05)}
+function shake(t,v){const c=actx();if(!M.noise){M.noise=c.createBuffer(1,c.sampleRate*.1,c.sampleRate);const d=M.noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=M.noise;f.type='highpass';f.frequency.value=6000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);s.connect(f).connect(g).connect(M.gain);s.start(t);s.stop(t+.08)}
+function beat(th,i,t){const st=60/th.bpm/2,bar=Math.floor(i/8)%4,r=th.root+PROG[bar],k=i%8,calm=S.calm;
+  if(k===0){[0,4,7].forEach(x=>tone(hz(r+x-12+(x===4&&(bar===1)?-1:0)),t,st*7.5,'sine',calm?.05:.07))}
+  if(k===0||k===4)tone(hz(r-24),t,st*3,'triangle',calm?.12:.16);
+  const n=th.m[i%16];if(n>=0)tone(hz(th.root+SC[n]),t,st*(th.bpm<90?2.4:1.6),th.w,(th.w==='square'?.035:.09)*(calm?.6:1),th.glide);
+  if(!calm&&M.streak>=2&&k%2===1)shake(t,.05);
+  if(!calm&&M.streak>=4&&k%4===2){const n2=th.m[(i+6)%16];if(n2>=0)tone(hz(th.root+SC[n2]+12),t,st*1.2,'sine',.04)}}
+function musTick(){const c=ac;if(!c||!M.theme)return;const th=THEME[M.theme],st=60/th.bpm/2;
+  let talking=false;try{talking=speechSynthesis.speaking}catch(e){}
+  M.gain.gain.setTargetAtTime(S.music?(talking?.25:1)*(S.calm?.6:1):0,c.currentTime,.15);
+  if(!S.music)return;
+  if(M.next<c.currentTime)M.next=c.currentTime+.05;
+  while(M.next<c.currentTime+.15){beat(th,M.step,M.next);M.step++;M.next+=st}}
+function music(t){if(t===M.theme)return;M.theme=t;M.step=0;if(!t||!S.music)return;
+  try{const c=actx();if(!M.gain){M.gain=c.createGain();const comp=c.createDynamicsCompressor();M.gain.connect(comp).connect(c.destination)}
+    M.next=c.currentTime+.1;if(!M.timer)M.timer=setInterval(musTick,30)}catch(e){}}
+function sparkle(){if(!S.music||!M.theme||!ac)return;const th=THEME[M.theme],t=ac.currentTime+.02;[0,4,7,12].forEach((x,i)=>tone(hz(th.root+x+12),t+i*.06,.25,'sine',.06))}
+document.addEventListener('pointerdown',()=>{if(S.music&&M.theme)try{actx();if(!M.timer){M.next=ac.currentTime+.1;M.timer=setInterval(musTick,30)}}catch(e){}},true);
+function sfx(kind){if(!S.sound||S.calm)return;try{actx();const notes=kind==='ok'?[523,659,784]:kind==='win'?[523,659,784,1047]:[294,220];const t0=ac.currentTime;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;o.type=kind==='no'?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 
 /* ---------- Kandungan ---------- */
 const RAW='bo-la ⚽|bu-ku 📚|ku-cing 🐱|ru-mah 🏠|i-kan 🐟|pi-sang 🍌|bu-nga 🌸|e-pal 🍎|ga-jah 🐘|bu-lan 🌙|a-yam 🐔|ka-sut 👟|pa-yung ☂️|to-pi 🧢|ro-ti 🍞|su-su 🥛|kun-ci 🔑|ka-tak 🐸|lo-ri 🚚|na-nas 🍍|ti-kus 🐭|ba-ju 👕|ar-nab 🐰|se-mut 🐜|pen-sel ✏️|gi-tar 🎸|ke-re-ta 🚗|ke-ru-si 🪑|ma-ta-ha-ri ☀️|pe-ra-hu ⛵|ra-ma-ra-ma 🦋|te-le-fon 📱|kom-pu-ter 💻|se-ko-lah 🏫|ba-si-kal 🚲|pe-sa-wat ✈️|ha-ri-mau 🐯|ke-pi-ting 🦀|se-lu-ar 👖|to-ma-to 🍅|pe-la-ngi 🌈|go-ri-la 🦍';
@@ -394,7 +428,7 @@ const tkey=(sid,tid,y)=>`${y||Y}-${sid}-${tid}`;
 
 /* ---------- Bar atas & navigasi ---------- */
 function bar(){const p=prof();$('#who').innerHTML=p?`<span>${esc(S.current)}</span><span class="tot">${star(true,18)} ${stats(p).total}</span>`:'';
-  $('#snd').setAttribute('aria-pressed',S.sound);$('#calm').setAttribute('aria-pressed',S.calm);document.body.classList.toggle('calm',S.calm)}
+  $('#snd').setAttribute('aria-pressed',S.sound);$('#mus').setAttribute('aria-pressed',S.music);$('#calm').setAttribute('aria-pressed',S.calm);document.body.classList.toggle('calm',S.calm)}
 let G=null,active=false;
 const over=()=>{const p=prof();if(!p||!p.limit)return false;if(p.use.d!==today())p.use={d:today(),s:0,b:0};return p.use.s>=(p.limit+p.use.b)*60};
 const go=f=>{G=null;try{speechSynthesis.cancel()}catch(e){};if(over()&&![home,years,parent,dash,rest].includes(f))f=rest;active=![home,years,parent,dash,rest].includes(f);bar();window.scrollTo(0,0);f()};
@@ -402,7 +436,7 @@ let tickN=0;
 setInterval(()=>{const p=prof();if(!p||!active||document.hidden)return;if(p.use.d!==today())p.use={d:today(),s:0,b:0};p.use.s+=5;if(++tickN%6===0)save();if(over()&&!G)go(rest);else if(over()&&G&&!G.lock&&G.i===0)go(rest)},5000);
 
 /* ---------- Skrin ---------- */
-function home(){
+function home(){music('map');
   const names=Object.keys(S.profiles);
   app.innerHTML=`<section class="hero"><h1>Pulau Ilmu</h1><p class="lead">Jom belajar sambil mengembara bersama Geng Pulau Ilmu!</p>
   <div class="geng">${GENG.map(([id,nm],i)=>`<figure class="kk${id==='kiki'?' lead-c':''}" style="--d:${i*.3}s">${char(id,'happy',120)}<figcaption>${nm}</figcaption></figure>`).join('')}</div></section>
@@ -413,7 +447,7 @@ function home(){
     if(!S.profiles[n])S.profiles[n]=fix({topics:{}});S.current=n;save();go(years)};
   app.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{S.current=b.dataset.n;save();go(years)});
 }
-function years(){
+function years(){music('map');
   app.innerHTML=`<div class="greet">${kiki('wow',90)}<div class="bub">Hai ${esc(S.current)}! Kamu Tahun berapa?</div></div>
   <div class="years">${[[1,'#ff6b4a','#c94a30','7 tahun'],[2,'#2f73d9','#1f55a8','8 tahun'],[3,'#23a172','#17794f','9 tahun']].map(([y,c,d,a])=>`<button class="yr" data-y="${y}" style="background:${c};box-shadow:0 7px 0 ${d}"><b>${y}</b><span>Tahun ${y} · ${a}</span></button>`).join('')}</div>`;
   app.querySelectorAll('.yr').forEach(b=>b.onclick=()=>{Y=+b.dataset.y;prof().year=Y;save();go(map)});
@@ -459,7 +493,7 @@ function mapSVG(){
   <g transform="translate(96 428)"><path d="M-30 0h60l-10 16h-40z" fill="#b2552a"/><path d="M-30 0h60l-2 4h-56z" fill="#d9783f"/><path d="M0-4V-50l26 40z" fill="#fff"/><path d="M-2-4v-40l-20 34z" fill="#ffe1d6"/></g></svg>`;
 }
 function map(){
-  const p=prof();if(!p)return go(home);
+  const p=prof();if(!p)return go(home);music('map');
   const sStars=s=>s.t[Y].reduce((a,t)=>a+((p.topics[tkey(s.id,t[0])]||{}).stars||0),0);
   app.innerHTML=`<div class="greet"><div class="kk">${kiki('happy',84)}</div><div class="bub">Tahun ${Y}: pilih kampung untuk diteroka!</div></div>
   <div class="map">${mapSVG()}${SUBJ.map(s=>`<button class="spot" style="left:${s.x}%;top:${s.y}%;--c:${s.c}" data-s="${s.id}" aria-label="${s.name}"><span class="h">${char(s.ch,'happy',100)}</span><span class="l">${s.name}</span></button>`).join('')}</div>
@@ -469,14 +503,14 @@ function map(){
   $('#bk').onclick=()=>go(years);$('#lc').onclick=()=>go(lencana);
 }
 function topics(sid){
-  const s=SUBJ.find(x=>x.id===sid),p=prof();if(!p||!s)return go(home);
+  const s=SUBJ.find(x=>x.id===sid),p=prof();if(!p||!s)return go(home);music(sid);
   app.innerHTML=`<section class="sband" style="--c:${s.c}"><div class="kk">${char(s.ch,'wow',120)}</div><div><h2>${s.name} · Tahun ${Y}</h2><div class="bub">${esc(s.hi)}</div></div></section>
   <div class="tops">${s.t[Y].map(t=>{const r=p.topics[tkey(sid,t[0])]||{};return`<button class="top" data-t="${t[0]}">${t[3]?`<i class="tag">${t[3]}</i>`:''}<b>${t[1]}</b><span>${t[2]}</span>${stars(r.stars||0)}</button>`}).join('')}</div>
   <div class="row" style="margin-top:20px"><button class="btn alt sm" id="bk">← Peta pulau</button></div>`;
   app.querySelectorAll('.top').forEach(b=>b.onclick=()=>go(()=>start(sid,b.dataset.t)));
   $('#bk').onclick=()=>go(map);
 }
-function start(sid,tid){G={sid,tid,qs:GEN[tid](),i:0,wrong:0,lock:false};renderQ()}
+function start(sid,tid){music(sid);M.streak=0;G={sid,tid,qs:GEN[tid](),i:0,wrong:0,lock:false};renderQ()}
 function talk(text,mood){const k=$('.kbar'),s=SUBJ.find(x=>G&&x.id===G.sid);if(k)k.innerHTML=char(s?s.ch:'kiki',mood,84)+`<div class="bub">${esc(text)}</div>`}
 function renderQ(){
   const q=G.qs[G.i],en=q.lang==='en';let body=q.vis||'',ctl='';
@@ -530,10 +564,10 @@ function trace(q){
     if(cov>=.5&&sp<.4)correct(q);else{wrong(q,cov<.5?'Surih lagi sampai huruf penuh berwarna.':'Cuba ikut garisan huruf ya.');x.clearRect(0,0,300,300)}};
 }
 function correct(q){
-  const en=q.lang==='en';G.lock=true;sfx('ok');const p=one(PRAISE[en?'en':'ms']);talk(p,'wow');say(p+(q.word?' '+q.word:''),q.lang);
+  const en=q.lang==='en';G.lock=true;sfx('ok');M.streak++;sparkle();const p=one(PRAISE[en?'en':'ms']);talk(p,'wow');say(p+(q.word?' '+q.word:''),q.lang);
   const cur=G;setTimeout(()=>{if(G!==cur)return;G.lock=false;G.i++;G.i>=G.qs.length?finish():renderQ()},1400);
 }
-function wrong(q,msg){G.wrong++;sfx('no');const m=msg||(q.lang==='en'?'Almost! Try again.':'Hampir! Cuba lagi.');talk(m,'sad');say(m,q.lang)}
+function wrong(q,msg){G.wrong++;M.streak=0;sfx('no');const m=msg||(q.lang==='en'?'Almost! Try again.':'Hampir! Cuba lagi.');talk(m,'sad');say(m,q.lang)}
 function finish(){
   const st=G.wrong===0?3:G.wrong<=2?2:1,p=prof(),id=tkey(G.sid,G.tid),r=p.topics[id]||{stars:0,plays:0};
   const t0=stats(p).total,had=new Set(p.badges);
@@ -550,7 +584,7 @@ function finish(){
   say(msg+' Kamu dapat '+st+' bintang.'+(nb.length?' Kamu dapat lencana baharu!':''));
   $('#ag').onclick=()=>go(()=>start(sid,tid));$('#bk').onclick=()=>go(()=>topics(sid));
 }
-function lencana(){
+function lencana(){music('map');
   const p=prof();if(!p)return go(home);const s=stats(p);
   app.innerHTML=`<section class="sband" style="--c:#0b5f80"><div class="kk">${kiki('wow',120)}</div><div><h2>Lencana &amp; almari Kiki</h2><div class="bub">Kamu ada ${s.total} bintang. Kumpul lagi untuk buka skaf baharu!</div></div></section>
   <h2 style="font-size:26px">Almari Kiki</h2><div class="card pad1 almari"><div>${kiki('happy',130)}</div><div class="scarves">${SCARF.map(([c,need,nm])=>{const ok=s.total>=need;return`<button class="scarf" data-c="${c}" ${ok?'':'disabled'} aria-pressed="${p.scarf===c}"><span class="sw" style="background:${c}"></span><b>${nm}</b><span>${ok?(p.scarf===c?'Sedang dipakai':'Pakai'):`Perlu ${need} bintang`}</span></button>`}).join('')}</div></div>
@@ -559,14 +593,14 @@ function lencana(){
   app.querySelectorAll('.scarf').forEach(b=>b.onclick=()=>{p.scarf=b.dataset.c;save();lencana()});
   $('#bk').onclick=()=>go(map);
 }
-function rest(){
+function rest(){music(null);
   app.innerHTML=`<section class="card end"><div style="display:grid;place-items:center">${kiki('sleep',160)}</div><h2>Kiki dah mengantuk</h2>
   <p>Masa bermain hari ini sudah habis. Jom rehat, main di luar atau baca buku cerita. Jumpa esok!</p>
   <div class="row c"><button class="btn alt" id="pp">Ibu bapa: tambah masa</button><button class="btn alt" id="sw">Tukar pemain</button></div></section>`;
   say('Kiki dah mengantuk. Jom rehat dulu. Jumpa esok!');
   $('#pp').onclick=()=>go(parent);$('#sw').onclick=()=>go(home);
 }
-function parent(){
+function parent(){music(null);
   if(!prof())return go(home);
   const a=rnd(3,9),b=rnd(3,9);
   app.innerHTML=`<section class="card pad1"><h2>Ruang Ibu Bapa</h2><p>Jawab soalan ini untuk masuk.</p>
@@ -577,7 +611,7 @@ function parent(){
   $('#bk').onclick=()=>go(map);
 }
 let DY=0;
-function dash(){
+function dash(){music(null);
   const p=prof();if(!p)return go(home);const dy=DY||p.year||1,s=stats(p);if(p.use.d!==today())p.use={d:today(),s:0,b:0};
   const rows=[],weak=[];let played=0,count=0;
   SUBJ.forEach(sb=>sb.t[dy].forEach(t=>{count++;const r=p.topics[tkey(sb.id,t[0],dy)];if(r)played++;
@@ -608,6 +642,7 @@ function dash(){
 $('#homeBtn').onclick=()=>go(prof()?map:home);
 $('#par').onclick=()=>go(parent);
 $('#snd').onclick=()=>{S.sound=!S.sound;save();bar();if(!S.sound)try{speechSynthesis.cancel()}catch(e){}};
+$('#mus').onclick=()=>{S.music=!S.music;save();bar();if(S.music&&M.theme){const t=M.theme;M.theme=null;music(t)}};
 $('#calm').onclick=()=>{S.calm=!S.calm;save();bar()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 go(home);
