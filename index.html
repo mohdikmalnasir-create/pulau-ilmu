@@ -135,6 +135,12 @@ th{color:var(--soft);font-weight:700}.num{text-align:end}
 .scarf[aria-pressed=true]{border-color:var(--leaf);background:var(--bg)}.scarf:disabled{opacity:.5;cursor:default}
 .seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px}
 .seg button[aria-pressed=true]{background:var(--sea2);border-color:var(--sea2);color:#fff}
+.daily{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;border:0;border-radius:24px;padding:14px 18px;margin-bottom:16px;color:#fff;background:linear-gradient(135deg,#ff9a3d,#ff5f4a);box-shadow:0 6px 0 #c94a30}
+.daily b{display:block;font-size:22px;line-height:1.15}.daily span span{font-size:16px;opacity:.95}
+.daily .sk{display:grid;justify-items:center;background:rgba(255,255,255,.2);border-radius:18px;padding:4px 14px;font-size:14px;line-height:1.1}.daily .sk b{font-size:28px}
+.daily.done{background:linear-gradient(135deg,#3bb273,#23a172);box-shadow:0 6px 0 #17794f;cursor:default}
+.streakbig{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ff9a3d,#ff5f4a);color:#fff;border-radius:99px;padding:6px 18px 6px 10px;font-size:20px}
+.dtag{display:inline-block;margin-bottom:8px}
 .kiki{display:block;flex:none}
 .kk .kiki{animation:bob 3s ease-in-out infinite}
 @keyframes pop{50%{transform:scale(1.15)}}
@@ -168,9 +174,9 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],
 const pick=(a,n)=>shuf(a).slice(0,n);
 const one=a=>a[rnd(0,a.length-1)];
 const N=5;
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dstr(new Date()),yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
 function fix(p){p.topics=p.topics||{};for(const k of Object.keys(p.topics))if(!/^\d-/.test(k)){p.topics['1-'+k]=p.topics[k];delete p.topics[k]}
-  p.year=p.year||1;p.scarf=p.scarf||'#ff6b4a';p.badges=p.badges||[];p.limit=p.limit||0;p.use=p.use||{d:'',s:0,b:0};return p}
+  p.year=p.year||1;p.scarf=p.scarf||'#ff6b4a';p.badges=p.badges||[];p.limit=p.limit||0;p.use=p.use||{d:'',s:0,b:0};p.daily=p.daily||{last:'',streak:0,best:0,total:0,days:0};return p}
 Object.values(S.profiles).forEach(fix);
 const prof=()=>S.profiles[S.current];
 let Y=(prof()||{}).year||1;
@@ -305,8 +311,20 @@ const RISLAM=['Mengucap dua kalimah syahadah','Mendirikan solat','Berpuasa di bu
 const RIMAN=['Beriman kepada Allah','Beriman kepada malaikat','Beriman kepada kitab-kitab','Beriman kepada rasul-rasul','Beriman kepada hari akhirat','Beriman kepada qada dan qadar'];
 const WUDUK=['Niat','Membasuh muka','Membasuh kedua-dua tangan hingga siku','Menyapu sebahagian kepala','Membasuh kedua-dua kaki hingga buku lali'];
 const SOPAN=[['Kawan memberi kamu hadiah.','🎁','Terima kasih'],['Kamu terlanggar kawan sehingga dia jatuh.','🧒','Minta maaf'],['Kamu mahu meminjam pemadam kawan.','✏️','Tolong pinjamkan'],['Kamu berjumpa guru pada waktu pagi.','🧑‍🏫','Selamat pagi, cikgu'],['Ibu sudah memasak makanan untuk kamu.','🍲','Terima kasih, ibu'],['Kamu terlambat masuk ke kelas.','⏰','Minta maaf, cikgu']];
+
 const SOPANO=['Pergi jauh-jauh','Diam sahaja','Itu salah kamu','Cepatlah!'];
 const NILAI=[['Kawan kamu jatuh di padang.','🤕','Tolong dia bangun','Ketawakan dia','Buat tidak tahu'],['Ada sampah di lantai kelas.','🗑️','Kutip dan buang ke tong sampah','Biarkan sahaja','Tendang ke tepi'],['Kamu jumpa dompet di kantin.','👛','Serahkan kepada guru','Simpan untuk diri sendiri','Buang ke tong sampah'],['Seorang nenek tiada tempat duduk dalam bas.','👵','Beri tempat duduk kamu','Pura-pura tidur','Suruh nenek berdiri'],['Ada murid baharu yang tiada kawan.','🧒','Ajak dia bermain bersama','Jauhkan diri daripadanya','Ejek dia'],['Kamu terpecahkan pasu bunga ibu.','🏺','Mengaku dan minta maaf','Sorokkan serpihannya','Salahkan adik'],['Guru sedang mengajar di hadapan kelas.','🧑‍🏫','Dengar dengan teliti','Berbual dengan kawan','Bermain di belakang'],['Ayah baru pulang dari kerja dan penat.','👨','Tolong ambilkan air minuman','Minta dibelikan mainan','Bising kuat-kuat'],['Kawan kamu terlupa membawa pensel.','✏️','Pinjamkan pensel kamu','Ketawakan dia','Beritahu semua orang'],['Sudah tiba waktu makan.','🍛','Basuh tangan dahulu','Makan sambil berlari','Membazir makanan']];
+/* Bank soalan tambahan */
+DERIA.push(['Melihat bintang di langit','⭐','mata','👀'],['Membaca buku cerita','📖','mata','👀'],['Mendengar loceng sekolah','🔔','telinga','👂'],['Mendengar burung berkicau','🐦','telinga','👂'],['Menghidu bau roti','🍞','hidung','👃'],['Menghidu bau asap','💨','hidung','👃'],['Merasa limau yang masam','🍋','lidah','👅'],['Merasa aiskrim yang manis','🍦','lidah','👅'],['Menyentuh ais yang sejuk','🧊','kulit','✋'],['Menyentuh duri kaktus yang tajam','🌵','kulit','✋']);
+SOPAN.push(['Kawan meminjamkan pensel kepada kamu.','✏️','Terima kasih'],['Kamu tertumpahkan air kawan.','🥤','Minta maaf'],['Kamu mahu lalu di hadapan orang tua yang sedang duduk.','👴','Tumpang lalu'],['Kamu mahu ibu ambilkan buku di atas almari.','📚','Tolong ambilkan'],['Kamu berjumpa jiran pada waktu petang.','🏡','Selamat petang'],['Kawan kamu menang pertandingan melukis.','🏆','Tahniah'],['Kamu terpijak kaki kawan.','👟','Minta maaf'],['Guru memberi kamu buku baharu.','📗','Terima kasih, cikgu']);
+NILAI.push(['Adik kamu menangis kerana mainannya rosak.','🧸','Pujuk dan bantu adik','Ketawakan adik','Rampas mainannya'],['Kamu nampak pili air terbuka di tandas.','🚰','Tutup pili air','Biarkan air mengalir','Main air'],['Ibu sedang menyapu lantai.','🧹','Tolong ibu mengemas','Main permainan video','Sepahkan mainan'],['Kawan kamu terlupa membawa bekal.','🍱','Kongsi makanan dengan dia','Makan seorang diri','Ejek dia'],['Ada kucing kelaparan di tepi jalan.','🐈','Beri makanan dan air','Kejar kucing itu','Baling batu'],['Kamu dapat markah rendah dalam ujian.','📝','Belajar bersungguh-sungguh','Koyakkan kertas ujian','Salahkan guru']);
+KITAR.push(['penyu','🐢',['telur','anak penyu','penyu dewasa']],['ikan','🐟',['telur','anak ikan','ikan dewasa']]);
+AYAT.push(['Kakak menyiram pokok bunga','🌻'],['Atuk membaca surat khabar','📰'],['Kami berkelah di tepi pantai','🏖️'],['Murid itu menulis dengan pensel','✏️'],['Arnab itu makan lobak merah','🐰'],['Hujan turun dengan lebat','🌧️']);
+BIN.apung.A.push(['paku tekan','📌'],['guli kaca','🔮']);BIN.apung.B.push(['bulu ayam','🪶'],['epal','🍎']);
+BIN.magnet.A.push(['paku tekan','📌'],['kunci besi','🔑']);BIN.magnet.B.push(['pensel kayu','✏️'],['batu','🪨']);
+BIN.hidup.A.push(['burung','🐦'],['rama-rama','🦋'],['cendawan','🍄']);BIN.hidup.B.push(['kerusi','🪑'],['pensel','✏️'],['awan','☁️']);
+BIN.telur.A.push(['burung','🐦'],['nyamuk','🦟']);BIN.telur.B.push(['harimau','🐯'],['kuda','🐴']);
+BIN.serap.A.push(['roti','🍞'],['stokin','🧦']);BIN.serap.B.push(['payung','☂️'],['pinggan kaca','🍽️']);
 
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const rm=s=>'RM'+(s/100).toFixed(2);
@@ -376,19 +394,25 @@ const GEN={
   opp:()=>pick(OPP,N).map(p=>{const[a,b]=Math.random()<.5?p:[p[1],p[0]];return C(`What is the opposite of "${a}"?`,W(a),b,[b,...others(OPP.flat().filter(x=>x!==a),b,3)],{lang:'en',say:`What is the opposite of ${a}?`,word:b})}),
   isare:()=>pick(ISARE,N).map(([s,v])=>{const p=one(PRED);return C('Choose is or are.',W(`${s} ___ ${p}.`),v,['is','are'],{lang:'en',say:`Choose is or are. ${s}, blank, ${p}.`,word:`${s} ${v} ${p}`})}),
   /* Sains */
-  deria:()=>shuf(DERIA).map(([a,e,o])=>C(`${a}. Kita guna deria apa?`,B(e),o,[o,...others(DERIA.map(x=>x[2]),o,3)])),
+  deria:()=>pick(DERIA,N).map(([a,e,o])=>C(`${a}. Kita guna deria apa?`,B(e),o,[o,...others(DERIA.map(x=>x[2]),o,3)])),
   apung:binGen('apung'),magnet:binGen('magnet'),hidup:binGen('hidup'),telur:binGen('telur'),serap:binGen('serap'),
   makan:()=>pick(MAKAN,N).map(([n,e,k])=>C(`${n[0].toUpperCase()+n.slice(1)} ialah haiwan jenis apa?`,B(e)+W(n),MK[k],Object.values(MK))),
-  kitar:()=>shuf(KITAR).map(([n,e,p])=>({t:'order',long:true,ask:`Susun kitaran hidup ${n}.`,say:`Susun kitaran hidup ${n}, bermula dengan telur.`,vis:B(e),parts:p,word:p.join(', ')})),
+  kitar:()=>pick(KITAR,N).map(([n,e,p])=>({t:'order',long:true,ask:`Susun kitaran hidup ${n}.`,say:`Susun kitaran hidup ${n}, bermula dengan telur.`,vis:B(e),parts:p,word:p.join(', ')})),
   /* Pendidikan Islam & Moral */
   hij:()=>{const pool=Y===1?HIJ.slice(0,14):HIJ;return pick(pool,N).map(([l,n])=>C('Apakah nama huruf ini?',`<div class="ar-big">${l}</div>`,n,[n,...others(pool.map(x=>x[1]),n,3)]))},
   hijr:()=>pick(HIJ,N).map(([l,n])=>C(`Cari huruf ${n}.`,W(n),l,[l,...others(HIJ.map(x=>x[0]),l,3)],{ar:true})),
-  rislam:()=>pick([0,1,2,3,4],N).map(i=>C(`Rukun Islam yang ke-${i+1} ialah?`,`<div class="sum">Ke-${i+1}</div>`,RISLAM[i],[RISLAM[i],...others(RISLAM,RISLAM[i],3)])),
-  riman:()=>pick([0,1,2,3,4,5],N).map(i=>C(`Rukun Iman yang ke-${i+1} ialah?`,`<div class="sum">Ke-${i+1}</div>`,RIMAN[i],[RIMAN[i],...others(RIMAN,RIMAN[i],3)])),
-  wuduk:()=>WUDUK.map((s,i)=>C(i===0?'Apakah rukun wuduk yang pertama?':`Selepas "${WUDUK[i-1]}", apa langkah seterusnya?`,B('💧'),s,[s,...others(WUDUK,s,3)])),
+  rislam:()=>rukun('Islam',RISLAM),
+  riman:()=>rukun('Iman',RIMAN),
+  wuduk:()=>{const W5=WUDUK,q=[];W5.forEach((x,i)=>{q.push(C(`Rukun wuduk yang ke-${i+1} ialah?`,B('💧'),x,[x,...others(W5,x,3)]));
+    if(i>0)q.push(C(`Selepas "${W5[i-1]}", apa langkah seterusnya?`,B('💧'),x,[x,...others(W5,x,3)]));
+    if(i<W5.length-1)q.push(C(`Sebelum "${W5[i+1]}", apa yang perlu dibuat?`,B('💧'),x,[x,...others(W5,x,3)]))});
+    q.push(C('Rukun wuduk mesti dibuat dengan tertib. Apakah maksud tertib?',B('💧'),'Ikut urutan',['Ikut urutan','Cepat-cepat','Dua kali']));return pick(q,N)},
   sopan:()=>pick(SOPAN,N).map(([q,e,a])=>C(`${q} Apa yang patut kamu kata?`,B(e),a,[a,...others(SOPANO,a,2)])),
   nilai:()=>pick(NILAI,N).map(([q,e,a,b,c])=>C(`${q} Apa yang patut kamu buat?`,B(e),a,[a,b,c]))
 };
+function rukun(nm,L){const q=[];L.forEach((x,i)=>{q.push(C(`Rukun ${nm} yang ke-${i+1} ialah?`,`<div class="sum">Ke-${i+1}</div>`,x,[x,...others(L,x,3)]));
+  q.push(C(`"${x}" ialah rukun ${nm} yang ke-berapa?`,W(x),`Ke-${i+1}`,[`Ke-${i+1}`,...others(L.map((_,j)=>`Ke-${j+1}`),`Ke-${i+1}`,3)]))});
+  q.push(C(`Rukun ${nm} ada berapa perkara?`,`<div class="sum">?</div>`,String(L.length),['4','5','6','7']));return pick(q,N)}
 const T=(k,t,d,tag)=>[k,t,d,tag||''];
 const SUBJ=[
   {id:'bm',name:'Bahasa Melayu',c:'#e4532f',ch:'mimi',hi:'Hai, saya Mimi Merbah! Jom bermain dengan perkataan.',x:31,y:38,t:{
@@ -421,9 +445,10 @@ const BADGES=[
   ['rama','Kawan Kak Rama','3 bintang dalam Pendidikan Islam & Moral','rama','#e0a019',s=>s.three.pi],
   ['kembara','Pengembara','Main di kelima-lima kampung','kiki','#8a5cd6',s=>s.subs>=5],
   ['rajin','Rajin Belajar','Main 20 pusingan','penyu','#0b5f80',s=>s.plays>=20],
+  ['harian','Pahlawan 7 Hari','Cabaran Harian 7 hari berturut-turut','dino','#ff7a3d',s=>s.best>=7],
   ['juara','Juara 50 Bintang','Kumpul 50 bintang','kiki','#d99a0b',s=>s.total>=50]];
 const SCARF=[['#ff6b4a',0,'Merah karang'],['#2f73d9',10,'Biru laut'],['#2fae62',25,'Hijau daun'],['#8a5cd6',45,'Ungu anggur'],['#ffc93c',70,'Kuning emas']];
-function stats(p){const st={total:0,plays:0,three:{},subs:0},subs=new Set();for(const[k,r]of Object.entries(p.topics)){const sid=k.split('-')[1];st.total+=r.stars||0;st.plays+=r.plays||0;if(r.stars>=3)st.three[sid]=true;subs.add(sid)}st.subs=subs.size;return st}
+function stats(p){const st={total:0,plays:0,three:{},subs:0},subs=new Set();for(const[k,r]of Object.entries(p.topics)){const sid=k.split('-')[1];st.total+=r.stars||0;st.plays+=r.plays||0;if(r.stars>=3)st.three[sid]=true;subs.add(sid)}st.subs=subs.size;const dl=p.daily||{};st.total+=dl.total||0;st.best=dl.best||0;return st}
 const tkey=(sid,tid,y)=>`${y||Y}-${sid}-${tid}`;
 
 /* ---------- Bar atas & navigasi ---------- */
@@ -496,11 +521,12 @@ function map(){
   const p=prof();if(!p)return go(home);music('map');
   const sStars=s=>s.t[Y].reduce((a,t)=>a+((p.topics[tkey(s.id,t[0])]||{}).stars||0),0);
   app.innerHTML=`<div class="greet"><div class="kk">${kiki('happy',84)}</div><div class="bub">Tahun ${Y}: pilih kampung untuk diteroka!</div></div>
+  ${(()=>{const dn=p.daily.last===today(),sk=streakNow(p);return `<button class="daily${dn?' done':''}" id="dl" ${dn?'disabled':''}>${FLAME}<span><b>Cabaran Harian</b><span>${dn?'Selesai hari ini. Jumpa esok!':'5 soalan, satu dari setiap kampung'}</span></span><span class="sk"><b>${sk}</b>hari</span></button>`})()}
   <div class="map">${mapSVG()}${SUBJ.map(s=>`<button class="spot" style="left:${s.x}%;top:${s.y}%;--c:${s.c}" data-s="${s.id}" aria-label="${s.name}"><span class="h">${char(s.ch,'happy',100)}</span><span class="l">${s.name}</span></button>`).join('')}</div>
   <div class="subs">${SUBJ.map(s=>`<button class="sub" style="--c:${s.c}" data-s="${s.id}"><b>${s.name}</b><span>${sStars(s)} / ${s.t[Y].length*3} bintang</span></button>`).join('')}</div>
   <div class="row" style="margin-top:20px"><button class="btn sm" id="lc">Lencana &amp; almari Kiki</button><button class="btn alt sm" id="bk">← Tukar tahun</button></div>`;
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>go(()=>topics(b.dataset.s)));
-  $('#bk').onclick=()=>go(years);$('#lc').onclick=()=>go(lencana);
+  $('#bk').onclick=()=>go(years);$('#lc').onclick=()=>go(lencana);const dl=$('#dl');if(dl)dl.onclick=()=>go(daily);
 }
 function topics(sid){
   const s=SUBJ.find(x=>x.id===sid),p=prof();if(!p||!s)return go(home);music(sid);
@@ -510,8 +536,27 @@ function topics(sid){
   app.querySelectorAll('.top').forEach(b=>b.onclick=()=>go(()=>start(sid,b.dataset.t)));
   $('#bk').onclick=()=>go(map);
 }
+const FLAME='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 1-9z" fill="#ffe27a"/><path d="M12 11c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 1-3 2-4 0 1 1 1 1 1-.5-1-.3-2 0-3z" fill="#fff"/></svg>';
+const streakNow=p=>{const d=p.daily;return d.last===today()||d.last===yday()?d.streak:0};
+function daily(){music('map');M.streak=0;
+  const qs=shuf(SUBJ).map(s=>{const t=one(s.t[Y].filter(t=>t[0]!=='surih'));const q=GEN[t[0]]()[0];q.sub=s.name+' · '+t[1];q.ch=s.ch;return q});
+  G={sid:'harian',tid:'harian',qs,i:0,wrong:0,lock:false};renderQ()}
+function finishDaily(){
+  const st=G.wrong===0?3:G.wrong<=2?2:1,p=prof(),d=p.daily,t0=stats(p).total,had=new Set(p.badges);
+  d.streak=d.last===yday()?d.streak+1:d.last===today()?d.streak:1;d.last=today();d.best=Math.max(d.best,d.streak);d.total+=st;d.days++;
+  const s1=stats(p),nb=BADGES.filter(b=>b[5](s1)&&!had.has(b[0]));p.badges=[...had,...nb.map(b=>b[0])];
+  const ns=SCARF.filter(x=>x[1]>t0&&x[1]<=s1.total);save();bar();sfx('win');
+  app.innerHTML=`<section class="card end"><div class="kk" style="display:grid;place-items:center">${kiki('wow',140)}</div>
+  <div class="bigstars" role="img" aria-label="${st} bintang">${[0,1,2].map(i=>star(i<st,68,i)).join('')}</div>
+  <h2>Cabaran Harian selesai!</h2><div class="streakbig">${FLAME}<b>${d.streak} hari berturut-turut</b></div>
+  <p>Kamu dapat ${st} bintang bonus. Datang lagi esok untuk teruskan rekod!</p>
+  ${nb.map(b=>`<div class="newb">${medal(b[3],b[4],true,70)}<div><b>Lencana baharu: ${b[1]}</b><span>${b[2]}</span></div></div>`).join('')}
+  ${ns.map(x=>`<div class="newb"><span class="sw" style="background:${x[0]}"></span><div><b>Skaf baharu untuk Kiki: ${x[2]}</b><span>Pakaikan di almari Kiki.</span></div></div>`).join('')}
+  <div class="row c" style="margin-top:14px"><button class="btn" id="bk">Kembali ke peta</button></div></section>`;
+  say(`Syabas! ${d.streak} hari berturut-turut. Jumpa esok!`);$('#bk').onclick=()=>go(map);
+}
 function start(sid,tid){music(sid);M.streak=0;G={sid,tid,qs:GEN[tid](),i:0,wrong:0,lock:false};renderQ()}
-function talk(text,mood){const k=$('.kbar'),s=SUBJ.find(x=>G&&x.id===G.sid);if(k)k.innerHTML=char(s?s.ch:'kiki',mood,84)+`<div class="bub">${esc(text)}</div>`}
+function talk(text,mood){const k=$('.kbar'),s=SUBJ.find(x=>G&&x.id===G.sid),qc=G&&G.qs[G.i]&&G.qs[G.i].ch;if(k)k.innerHTML=char(qc||(s?s.ch:'kiki'),mood,84)+`<div class="bub">${esc(text)}</div>`}
 function renderQ(){
   const q=G.qs[G.i],en=q.lang==='en';let body=q.vis||'',ctl='';
   if(q.t==='choice'){const long=q.opts.some(o=>o.length>12);ctl=`<div class="opts${long?' long':''}${q.ar?' ar':''}">${q.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
@@ -521,10 +566,10 @@ function renderQ(){
   if(q.t==='trace'){body=`<div class="pad"><canvas id="tg" width="300" height="300"></canvas><canvas id="tc" width="300" height="300" aria-label="Kawasan surih huruf ${q.letter}"></canvas></div>`;
     ctl=`<div class="row c"><button class="btn alt" id="clr">Padam</button><button class="btn" id="dn">Siap</button></div>`}
   app.innerHTML=`<div class="gtop"><button class="btn alt sm" id="ex">← Keluar</button><div class="dots" aria-label="Soalan ${G.i+1} daripada ${G.qs.length}">${G.qs.map((_,i)=>`<i class="${i<G.i?'d':i===G.i?'c':''}"></i>`).join('')}</div></div>
-  <div class="ask"><button class="say" id="sy" aria-label="Dengar soalan">${SPK}</button><span>${esc(q.ask)}</span></div>
+  ${q.sub?`<i class="tag dtag">${esc(q.sub)}</i>`:''}<div class="ask"><button class="say" id="sy" aria-label="Dengar soalan">${SPK}</button><span>${esc(q.ask)}</span></div>
   ${body?`<div class="vis">${body}</div>`:''}${ctl}<div class="kbar"></div>`;
   talk(q.t==='trace'?'Ikut bentuk huruf, kemudian tekan Siap.':en?'You can do it!':'Kamu boleh!','happy');
-  $('#ex').onclick=()=>{const sid=G?G.sid:'bm';go(()=>topics(sid))};
+  $('#ex').onclick=()=>{const sid=G?G.sid:'bm';go(sid==='harian'?map:()=>topics(sid))};
   $('#sy').onclick=()=>say(q.say,q.lang);
   if(q.t==='choice')app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(G.lock||b.classList.contains('no'))return;
     if(b.dataset.o===q.ans){b.classList.add('yes');correct(q)}else{b.classList.add('no');wrong(q)}});
@@ -568,7 +613,7 @@ function correct(q){
   const cur=G;setTimeout(()=>{if(G!==cur)return;G.lock=false;G.i++;G.i>=G.qs.length?finish():renderQ()},1400);
 }
 function wrong(q,msg){G.wrong++;M.streak=0;sfx('no');const m=msg||(q.lang==='en'?'Almost! Try again.':'Hampir! Cuba lagi.');talk(m,'sad');say(m,q.lang)}
-function finish(){
+function finish(){if(G.sid==='harian')return finishDaily();
   const st=G.wrong===0?3:G.wrong<=2?2:1,p=prof(),id=tkey(G.sid,G.tid),r=p.topics[id]||{stars:0,plays:0};
   const t0=stats(p).total,had=new Set(p.badges);
   r.stars=Math.max(r.stars,st);r.plays++;r.last=st;p.topics[id]=r;
@@ -619,7 +664,7 @@ function dash(){music(null);
   for(const y of [1,2,3])SUBJ.forEach(sb=>sb.t[y].forEach(t=>{const r=p.topics[tkey(sb.id,t[0],y)];if(r&&r.last<=1)weak.push(`T${y} ${t[1]}`)}));
   const mins=Math.floor(p.use.s/60);
   app.innerHTML=`<h2>Kemajuan ${esc(S.current)}</h2>
-  <div class="stats"><div class="card stat"><b>${s.total}</b><span>bintang dikumpul</span></div><div class="card stat"><b>${p.badges.length} / ${BADGES.length}</b><span>lencana</span></div>
+  <div class="stats"><div class="card stat"><b>${s.total}</b><span>bintang dikumpul</span></div><div class="card stat"><b>${p.badges.length} / ${BADGES.length}</b><span>lencana</span></div><div class="card stat"><b>${streakNow(p)} hari</b><span>Cabaran Harian berturut-turut (terbaik ${p.daily.best})</span></div>
   <div class="card stat"><b>${mins} min</b><span>masa bermain hari ini${p.limit?` (had ${p.limit+p.use.b} min)`:''}</span></div></div>
   <div class="card pad1"><h2 style="font-size:24px">Had masa skrin sehari</h2><div class="seg" role="group" aria-label="Had masa">${[0,15,20,30,45,60].map(v=>`<button data-l="${v}" aria-pressed="${p.limit===v}">${v?v+' min':'Tiada had'}</button>`).join('')}</div>
   <p class="small" style="margin-top:10px">Bila masa tamat, Kiki akan "tidur" dan anak diajak berehat.${p.limit?'':' '}</p>${p.limit?'<button class="btn alt sm" id="add">Tambah 10 minit untuk hari ini</button>':''}</div>
