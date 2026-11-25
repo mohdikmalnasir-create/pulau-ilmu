@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulau Ilmu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@600&family=Noto+Sans+Arabic:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ceria, lembut, mesra kanak-kanak 6–9 tahun; ibu bapa rasa yakin
    IDEA: peta harta karun sebuah pulau — setiap subjek ialah kampung
@@ -114,9 +114,10 @@ th{color:var(--soft);font-weight:700}.num{text-align:end}
 .err{color:var(--coral);font-weight:700;min-height:1.5em}
 .word{font-weight:800;font-size:clamp(26px,5vw,40px);text-align:center;line-height:1.2;text-wrap:balance}
 .blob{width:150px;height:150px;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;border:4px solid var(--line);box-shadow:inset -12px -14px 0 rgba(0,0,0,.12)}
-.ar-big{font-family:"Noto Naskh Arabic",serif;font-size:clamp(110px,20vw,160px);line-height:1.25}
+.ar-word{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:clamp(64px,13vw,96px);line-height:1.4;direction:rtl}
+.ar-big{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:clamp(110px,20vw,160px);line-height:1.25}
 .opts.long{grid-template-columns:minmax(0,1fr)}.opts.long .opt{font-size:clamp(19px,3vw,24px);min-height:64px;padding:8px 20px;text-align:start}
-.opts.ar .opt{font-family:"Noto Naskh Arabic",serif;font-size:48px;line-height:1.2}
+.opts.ar .opt{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:48px;line-height:1.2}
 .slots.long .slot,.tiles.long .tile{font-size:20px;height:58px;min-width:64px;padding:0 14px}
 .coin{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4f6f8,#aeb8c1);color:#33414c;font-weight:800;font-size:15px;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #95a2ad,0 3px 0 rgba(0,0,0,.15)}
 .coin.c50{width:72px;height:72px}.coin.c10{width:58px;height:58px}
@@ -141,6 +142,14 @@ th{color:var(--soft);font-weight:700}.num{text-align:end}
 .daily.done{background:linear-gradient(135deg,#3bb273,#23a172);box-shadow:0 6px 0 #17794f;cursor:default}
 .streakbig{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ff9a3d,#ff5f4a);color:#fff;border-radius:99px;padding:6px 18px 6px 10px;font-size:20px}
 .dtag{display:inline-block;margin-bottom:8px}
+.hint{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:99px;border:2px solid #ffd76a;background:#fff7d6;color:#17324d;font-weight:800;font-size:16px;margin-inline-end:auto;margin-inline-start:10px}
+.hint:disabled{opacity:.4;cursor:default}
+.gtop .btn{white-space:nowrap}
+@media(max-width:600px){.hint{padding:0 12px;font-size:15px;margin-inline-start:6px}.dots{gap:5px}.dots i{width:12px;height:12px}}
+.certs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.certi{display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;text-align:start;color:var(--ink)}.certi b{display:block;font-size:17px;line-height:1.2}.certi span span{font-size:14px;color:var(--soft)}
+.certi.off{cursor:default}.cert{padding:10px;overflow:hidden}
+@media print{.bar,.noprint{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}.cert{box-shadow:none;padding:0}}
 .kiki{display:block;flex:none}
 .kk .kiki{animation:bob 3s ease-in-out infinite}
 @keyframes pop{50%{transform:scale(1.15)}}
@@ -307,6 +316,8 @@ const MAKAN=[['lembu','🐄','H'],['arnab','🐰','H'],['gajah','🐘','H'],['zi
 const MK={H:'Herbivor (makan tumbuhan)',K:'Karnivor (makan daging)',O:'Omnivor (makan kedua-duanya)'};
 const KITAR=[['rama-rama','🦋',['telur','ulat','kepompong','rama-rama']],['katak','🐸',['telur','berudu','katak muda','katak']],['ayam','🐔',['telur','anak ayam','ayam']],['nyamuk','🦟',['telur','jentik-jentik','pupa','nyamuk']],['lalat','🪰',['telur','larva','pupa','lalat']]];
 const HIJ=[['ا','Alif'],['ب','Ba'],['ت','Ta'],['ث','Tsa'],['ج','Jim'],['ح','Ha'],['خ','Kho'],['د','Dal'],['ذ','Zal'],['ر','Ra'],['ز','Zai'],['س','Sin'],['ش','Syin'],['ص','Sod'],['ض','Dhod'],['ط','Tho'],['ظ','Zho'],['ع','Ain'],['غ','Ghain'],['ف','Fa'],['ق','Qaf'],['ك','Kaf'],['ل','Lam'],['م','Mim'],['ن','Nun'],['و','Wau'],['ي','Ya']];
+const JAWI6=[['چ','Ca'],['ڠ','Nga'],['ڤ','Pa'],['ݢ','Ga'],['ۏ','Va'],['ڽ','Nya']];
+const JAWIW=[['بوکو','buku',2],['بولا','bola',2],['ايبو','ibu',2],['مات','mata',2],['کاکي','kaki',2],['سوسو','susu',2],['روتي','roti',2],['باجو','baju',2],['توڤي','topi',2],['کودا','kuda',2],['روسا','rusa',2],['ناسي','nasi',2],['باتو','batu',2],['لابو','labu',2],['ݢورو','guru',2],['لوري','lori',2],['رومه','rumah',3],['ايکن','ikan',3],['کوچيڠ','kucing',3],['ايم','ayam',3],['ݢيݢي','gigi',3],['ڤادي','padi',3],['کريتا','kereta',3],['باڤ','bapa',3]];
 const RISLAM=['Mengucap dua kalimah syahadah','Mendirikan solat','Berpuasa di bulan Ramadan','Menunaikan zakat','Menunaikan haji bagi yang mampu'];
 const RIMAN=['Beriman kepada Allah','Beriman kepada malaikat','Beriman kepada kitab-kitab','Beriman kepada rasul-rasul','Beriman kepada hari akhirat','Beriman kepada qada dan qadar'];
 const WUDUK=['Niat','Membasuh muka','Membasuh kedua-dua tangan hingga siku','Menyapu sebahagian kepala','Membasuh kedua-dua kaki hingga buku lali'];
@@ -407,6 +418,9 @@ const GEN={
     if(i>0)q.push(C(`Selepas "${W5[i-1]}", apa langkah seterusnya?`,B('💧'),x,[x,...others(W5,x,3)]));
     if(i<W5.length-1)q.push(C(`Sebelum "${W5[i+1]}", apa yang perlu dibuat?`,B('💧'),x,[x,...others(W5,x,3)]))});
     q.push(C('Rukun wuduk mesti dibuat dengan tertib. Apakah maksud tertib?',B('💧'),'Ikut urutan',['Ikut urutan','Cepat-cepat','Dua kali']));return pick(q,N)},
+  jawi:()=>{const q=JAWI6.map(([l,n])=>C('Apakah nama huruf Jawi ini?',`<div class="ar-big">${l}</div>`,n,[n,...others(JAWI6.map(x=>x[1]),n,3)]));
+    JAWI6.forEach(([l,n])=>q.push(C(`Cari huruf Jawi ${n}.`,W(n),l,[l,...others(JAWI6.map(x=>x[0]),l,3)],{ar:true})));return pick(q,N)},
+  jawiw:()=>{const pool=JAWIW.filter(w=>w[2]<=Y);return pick(Y===3?pool.filter(w=>w[2]===3).concat(pick(pool.filter(w=>w[2]===2),3)):pool,N).map(([j,r])=>C('Baca perkataan Jawi ini.',`<div class="ar-word">${j}</div>`,r,[r,...others(pool.map(x=>x[1]),r,3)],{word:r}))},
   sopan:()=>pick(SOPAN,N).map(([q,e,a])=>C(`${q} Apa yang patut kamu kata?`,B(e),a,[a,...others(SOPANO,a,2)])),
   nilai:()=>pick(NILAI,N).map(([q,e,a,b,c])=>C(`${q} Apa yang patut kamu buat?`,B(e),a,[a,b,c]))
 };
@@ -432,9 +446,9 @@ const SUBJ=[
     2:[T('telur','Bertelur atau Beranak','Cara haiwan membiak'),T('kitar','Kitaran Hidup','Susun peringkat hidup'),T('serap','Serap Air','Menyerap atau tidak?'),T('apung','Tenggelam atau Terapung','Uji dalam air')],
     3:[T('makan','Makanan Haiwan','Herbivor, karnivor, omnivor'),T('kitar','Kitaran Hidup','Susun peringkat hidup'),T('magnet','Magnet','Ditarik atau tidak?'),T('telur','Bertelur atau Beranak','Cara haiwan membiak')]}},
   {id:'pi',name:'Pendidikan Islam & Moral',c:'#e0a019',ch:'rama',hi:'Salam sayang daripada Kak Rama. Jom belajar adab dan nilai murni.',x:27,y:66,t:{
-    1:[T('hij','Huruf Hijaiyah','Kenal 14 huruf pertama','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('sopan','Kata-kata Sopan','Terima kasih, maaf, tolong','Semua murid'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
-    2:[T('hij','Huruf Hijaiyah','Kenal semua huruf','Pendidikan Islam'),T('wuduk','Rukun Wuduk','Ikut tertib','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
-    3:[T('hijr','Cari Huruf Hijaiyah','Baca nama, cari huruf','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')]}}
+    1:[T('hij','Huruf Hijaiyah','Kenal 14 huruf pertama','Pendidikan Islam'),T('jawi','Huruf Jawi','Ca, nga, pa, ga, va, nya','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('sopan','Kata-kata Sopan','Terima kasih, maaf, tolong','Semua murid'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
+    2:[T('hij','Huruf Hijaiyah','Kenal semua huruf','Pendidikan Islam'),T('jawiw','Baca Jawi','Perkataan dua suku kata','Pendidikan Islam'),T('wuduk','Rukun Wuduk','Ikut tertib','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
+    3:[T('hijr','Cari Huruf Hijaiyah','Baca nama, cari huruf','Pendidikan Islam'),T('jawiw','Baca Jawi','Perkataan lebih panjang','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')]}}
 ];
 const PRAISE={ms:['Bagus!','Hebat!','Pandai!','Betul!','Syabas!'],en:['Great job!','Well done!','Excellent!','Super!','You got it!']};
 const BADGES=[
@@ -467,7 +481,7 @@ function home(){music('map');
   <div class="geng">${GENG.map(([id,nm],i)=>`<figure class="kk${id==='kiki'?' lead-c':''}" style="--d:${i*.3}s">${char(id,'happy',120)}<figcaption>${nm}</figcaption></figure>`).join('')}</div></section>
   <div class="card pad1"><form id="f"><label for="nm" class="lab">Siapa nama kamu?</label><div class="row"><input id="nm" maxlength="16" autocomplete="off" placeholder="Tulis nama di sini"><button class="btn">Mula</button></div></form>
   ${names.length?`<p class="lab" style="margin-top:20px">Atau pilih pemain:</p><div class="row">${names.map(n=>`<button class="btn alt pl" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}</div>
-  <p class="small">Untuk murid Tahun 1 hingga 3 · 5 subjek · 66 permainan</p>`;
+  <p class="small">Untuk murid Tahun 1 hingga 3 · 5 subjek · ${[1,2,3].reduce((a,y)=>a+SUBJ.reduce((b,x)=>b+x.t[y].length,0),0)} permainan</p>`;
   $('#f').onsubmit=e=>{e.preventDefault();const n=$('#nm').value.trim();if(!n){$('#nm').focus();return}
     if(!S.profiles[n])S.profiles[n]=fix({topics:{}});S.current=n;save();go(years)};
   app.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{S.current=b.dataset.n;save();go(years)});
@@ -540,9 +554,9 @@ const FLAME='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">
 const streakNow=p=>{const d=p.daily;return d.last===today()||d.last===yday()?d.streak:0};
 function daily(){music('map');M.streak=0;
   const qs=shuf(SUBJ).map(s=>{const t=one(s.t[Y].filter(t=>t[0]!=='surih'));const q=GEN[t[0]]()[0];q.sub=s.name+' · '+t[1];q.ch=s.ch;return q});
-  G={sid:'harian',tid:'harian',qs,i:0,wrong:0,lock:false};renderQ()}
+  G={sid:'harian',tid:'harian',qs,i:0,wrong:0,hints:0,lock:false};renderQ()}
 function finishDaily(){
-  const st=G.wrong===0?3:G.wrong<=2?2:1,p=prof(),d=p.daily,t0=stats(p).total,had=new Set(p.badges);
+  const ef=G.wrong+G.hints,st=ef===0?3:ef<=2?2:1,p=prof(),d=p.daily,t0=stats(p).total,had=new Set(p.badges);
   d.streak=d.last===yday()?d.streak+1:d.last===today()?d.streak:1;d.last=today();d.best=Math.max(d.best,d.streak);d.total+=st;d.days++;
   const s1=stats(p),nb=BADGES.filter(b=>b[5](s1)&&!had.has(b[0]));p.badges=[...had,...nb.map(b=>b[0])];
   const ns=SCARF.filter(x=>x[1]>t0&&x[1]<=s1.total);save();bar();sfx('win');
@@ -555,7 +569,7 @@ function finishDaily(){
   <div class="row c" style="margin-top:14px"><button class="btn" id="bk">Kembali ke peta</button></div></section>`;
   say(`Syabas! ${d.streak} hari berturut-turut. Jumpa esok!`);$('#bk').onclick=()=>go(map);
 }
-function start(sid,tid){music(sid);M.streak=0;G={sid,tid,qs:GEN[tid](),i:0,wrong:0,lock:false};renderQ()}
+function start(sid,tid){music(sid);M.streak=0;G={sid,tid,qs:GEN[tid](),i:0,wrong:0,hints:0,lock:false};renderQ()}
 function talk(text,mood){const k=$('.kbar'),s=SUBJ.find(x=>G&&x.id===G.sid),qc=G&&G.qs[G.i]&&G.qs[G.i].ch;if(k)k.innerHTML=char(qc||(s?s.ch:'kiki'),mood,84)+`<div class="bub">${esc(text)}</div>`}
 function renderQ(){
   const q=G.qs[G.i],en=q.lang==='en';let body=q.vis||'',ctl='';
@@ -565,7 +579,7 @@ function renderQ(){
     ctl=`<div class="tiles${q.long?' long':''}">${ord.map(i=>`<button class="tile" data-t="${i}">${esc(q.parts[i])}</button>`).join('')}</div>`}
   if(q.t==='trace'){body=`<div class="pad"><canvas id="tg" width="300" height="300"></canvas><canvas id="tc" width="300" height="300" aria-label="Kawasan surih huruf ${q.letter}"></canvas></div>`;
     ctl=`<div class="row c"><button class="btn alt" id="clr">Padam</button><button class="btn" id="dn">Siap</button></div>`}
-  app.innerHTML=`<div class="gtop"><button class="btn alt sm" id="ex">← Keluar</button><div class="dots" aria-label="Soalan ${G.i+1} daripada ${G.qs.length}">${G.qs.map((_,i)=>`<i class="${i<G.i?'d':i===G.i?'c':''}"></i>`).join('')}</div></div>
+  app.innerHTML=`<div class="gtop"><button class="btn alt sm" id="ex">← Keluar</button>${q.t!=='trace'?'<button class="hint" id="hn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#ffc93c"/><path d="M9 20h6v2H9z" fill="#5d7486"/></svg>Petunjuk</button>':''}<div class="dots" aria-label="Soalan ${G.i+1} daripada ${G.qs.length}">${G.qs.map((_,i)=>`<i class="${i<G.i?'d':i===G.i?'c':''}"></i>`).join('')}</div></div>
   ${q.sub?`<i class="tag dtag">${esc(q.sub)}</i>`:''}<div class="ask"><button class="say" id="sy" aria-label="Dengar soalan">${SPK}</button><span>${esc(q.ask)}</span></div>
   ${body?`<div class="vis">${body}</div>`:''}${ctl}<div class="kbar"></div>`;
   talk(q.t==='trace'?'Ikut bentuk huruf, kemudian tekan Siap.':en?'You can do it!':'Kamu boleh!','happy');
@@ -575,6 +589,11 @@ function renderQ(){
     if(b.dataset.o===q.ans){b.classList.add('yes');correct(q)}else{b.classList.add('no');wrong(q)}});
   if(q.t==='order')order(q);
   if(q.t==='trace')trace(q);
+  const hn=$('#hn');if(hn)hn.onclick=()=>{if(G.lock)return;const en=q.lang==='en';
+    if(q.t==='choice'){const w=[...app.querySelectorAll('.opt:not(.no)')].filter(b=>b.dataset.o!==q.ans);if(w.length<=1){talk(en?'You can do it!':'Kamu pasti boleh!','happy');return}
+      one(w).classList.add('no');G.hints++;talk(en?'Not that one!':'Bukan yang itu!','wow')}
+    else if(G.hintO){G.hintO();G.hints++;talk(en?'Here is a start!':'Kiki bantu letak satu!','wow')}
+    if(G.hints>=2)hn.disabled=true};
   say(q.say,q.lang);
 }
 function order(q){
@@ -584,6 +603,9 @@ function order(q){
   tiles.forEach(t=>t.onclick=()=>{if(G.lock)return;const k=fill.indexOf(null);if(k<0)return;fill[k]=+t.dataset.t;t.classList.add('used');paint();
     if(fill.indexOf(null)<0){if(fill.map(i=>q.parts[i]).join('|')===key){sl.classList.add('good');correct(q)}
       else{wrong(q,q.lang==='en'?'Almost! Try again.':'Hampir! Susun semula ya.');sl.classList.add('bad');G.lock=true;const cur=G;setTimeout(()=>{if(G!==cur)return;sl.classList.remove('bad');fill.fill(null);tiles.forEach(x=>x.classList.remove('used'));paint();G.lock=false},700)}}});
+  G.hintO=()=>{let k=0;while(k<fill.length&&fill[k]!=null&&q.parts[fill[k]]===q.parts[k])k++;if(k>=fill.length)return;
+    for(let i=k;i<fill.length;i++)if(fill[i]!=null){tiles.find(t=>+t.dataset.t===fill[i]).classList.remove('used');fill[i]=null}
+    const t=tiles.find(t=>!t.classList.contains('used')&&q.parts[+t.dataset.t]===q.parts[k]);if(t){t.click()}};
   slots.forEach((s,i)=>s.onclick=()=>{if(G.lock||fill[i]==null)return;tiles.find(t=>+t.dataset.t===fill[i]).classList.remove('used');fill[i]=null;paint()});
 }
 function trace(q){
@@ -614,27 +636,61 @@ function correct(q){
 }
 function wrong(q,msg){G.wrong++;M.streak=0;sfx('no');const m=msg||(q.lang==='en'?'Almost! Try again.':'Hampir! Cuba lagi.');talk(m,'sad');say(m,q.lang)}
 function finish(){if(G.sid==='harian')return finishDaily();
-  const st=G.wrong===0?3:G.wrong<=2?2:1,p=prof(),id=tkey(G.sid,G.tid),r=p.topics[id]||{stars:0,plays:0};
+  const ef=G.wrong+G.hints,st=ef===0?3:ef<=2?2:1,p=prof(),id=tkey(G.sid,G.tid),r=p.topics[id]||{stars:0,plays:0};
   const t0=stats(p).total,had=new Set(p.badges);
-  r.stars=Math.max(r.stars,st);r.plays++;r.last=st;p.topics[id]=r;
+  r.stars=Math.max(r.stars,st);r.plays++;r.last=st;p.topics[id]=r;p.certs=p.certs||{};const ck=Y+'-'+G.sid;let newc=false;if(!p.certs[ck]&&certDone(p,G.sid,Y)){p.certs[ck]=today();newc=true}
   const s1=stats(p),nb=BADGES.filter(b=>b[5](s1)&&!had.has(b[0]));p.badges=[...had,...nb.map(b=>b[0])];
   const ns=SCARF.filter(x=>x[1]>t0&&x[1]<=s1.total);save();bar();sfx('win');
   const msg={3:'Syabas, juara!',2:'Bagus sekali!',1:'Kamu berjaya! Jom cuba lagi.'}[st],{sid,tid}=G,s=SUBJ.find(x=>x.id===sid);
   app.innerHTML=`<section class="card end"><div class="kk" style="display:grid;place-items:center">${char(s.ch,'wow',140)}</div>
   <div class="bigstars" role="img" aria-label="${st} bintang">${[0,1,2].map(i=>star(i<st,68,i)).join('')}</div>
-  <h2>${msg}</h2><p>Kamu jawab ${G.qs.length} soalan${G.wrong?` dengan ${G.wrong} cubaan semula`:' tanpa sebarang silap'}.</p>
+  <h2>${msg}</h2><p>Kamu jawab ${G.qs.length} soalan${G.wrong?` dengan ${G.wrong} cubaan semula`:' tanpa sebarang silap'}${G.hints?` dan ${G.hints} petunjuk`:''}.</p>${newc?`<div class="newb">${medal(s.ch,s.c,true,70)}<div><b>Sijil baharu: Kampung ${s.name}</b><span>Kamu tamatkan semua topik Tahun ${Y} dengan 3 bintang!</span></div></div><button class="btn" id="sj" style="margin:6px 0">Lihat sijil</button>`:''}
   ${nb.map(b=>`<div class="newb">${medal(b[3],b[4],true,70)}<div><b>Lencana baharu: ${b[1]}</b><span>${b[2]}</span></div></div>`).join('')}
   ${ns.map(x=>`<div class="newb"><span class="sw" style="background:${x[0]}"></span><div><b>Skaf baharu untuk Kiki: ${x[2]}</b><span>Pakaikan di almari Kiki.</span></div></div>`).join('')}
   <div class="row c" style="margin-top:14px"><button class="btn" id="ag">Main lagi</button><button class="btn alt" id="bk">Pilih topik lain</button></div></section>`;
   say(msg+' Kamu dapat '+st+' bintang.'+(nb.length?' Kamu dapat lencana baharu!':''));
-  $('#ag').onclick=()=>go(()=>start(sid,tid));$('#bk').onclick=()=>go(()=>topics(sid));
+  $('#ag').onclick=()=>go(()=>start(sid,tid));$('#bk').onclick=()=>go(()=>topics(sid));const sj=$('#sj');if(sj)sj.onclick=()=>go(()=>sijil(Y+'-'+sid));
+}
+const certDone=(p,sid,y)=>SUBJ.find(x=>x.id===sid).t[y].every(t=>((p.topics[tkey(sid,t[0],y)]||{}).stars||0)>=3);
+function certSVG(name,s,y,date){const ch=GENG.map(([id],i)=>`<g transform="translate(${300+i*82} 470) scale(.62)">${CH[id]('happy')}</g>`).join('');
+  const ds=date.split('-'),bl=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" style="width:100%;height:auto;display:block" role="img" aria-label="Sijil pencapaian ${esc(name)}">
+  <rect width="1000" height="700" fill="#fffaf0"/><rect x="18" y="18" width="964" height="664" rx="30" fill="none" stroke="${s.c}" stroke-width="14"/>
+  <rect x="44" y="44" width="912" height="612" rx="18" fill="none" stroke="#ffc93c" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <g transform="translate(110 120)">${medal(s.ch,s.c,true,120).replace('<svg class="medal"','<svg')}</g>
+  <text x="500" y="128" text-anchor="middle" font-family="'Baloo 2', 'Arial Rounded MT Bold', Arial, sans-serif" font-size="56" font-weight="800" fill="#17324d">Sijil Pencapaian</text>
+  <text x="500" y="172" text-anchor="middle" font-family="'Baloo 2', Arial, sans-serif" font-size="24" fill="#5d7486">Pulau Ilmu · Tahun ${y}</text>
+  <text x="500" y="236" text-anchor="middle" font-family="'Baloo 2', Arial, sans-serif" font-size="24" fill="#17324d">Dengan bangganya diberikan kepada</text>
+  <text x="500" y="312" text-anchor="middle" font-family="'Baloo 2', Arial, sans-serif" font-size="66" font-weight="800" fill="${s.c}">${esc(name)}</text>
+  <line x1="260" y1="334" x2="740" y2="334" stroke="#d3e5ee" stroke-width="3"/>
+  <text x="500" y="384" text-anchor="middle" font-family="'Baloo 2', Arial, sans-serif" font-size="25" fill="#17324d">kerana berjaya menamatkan semua permainan</text>
+  <text x="500" y="420" text-anchor="middle" font-family="'Baloo 2', Arial, sans-serif" font-size="30" font-weight="800" fill="#17324d">Kampung ${esc(s.name)}</text>
+  <text x="500" y="454" text-anchor="middle" font-family="'Baloo 2', Arial, sans-serif" font-size="22" fill="#5d7486">dengan 3 bintang penuh</text>
+  ${ch}
+  <text x="120" y="620" font-family="'Baloo 2', Arial, sans-serif" font-size="20" fill="#5d7486">${+ds[2]} ${bl[+ds[1]-1]} ${ds[0]}</text>
+  <text x="880" y="620" text-anchor="end" font-family="'Baloo 2', Arial, sans-serif" font-size="20" fill="#5d7486">Geng Pulau Ilmu</text></svg>`}
+function sijil(key){music('map');const p=prof();if(!p)return go(home);const[y,sid]=key.split('-'),s=SUBJ.find(x=>x.id===sid),d=(p.certs||{})[key];if(!d)return go(lencana);
+  app.innerHTML=`<div id="cert" class="card cert">${certSVG(S.current,s,y,d)}</div>
+  <div class="row c noprint" style="margin-top:18px"><button class="btn" id="pr">Cetak sijil</button><button class="btn alt" id="sv">Simpan gambar</button><button class="btn alt" id="bk">← Lencana</button></div>
+  <p class="small c noprint" id="sm" style="text-align:center"></p>`;
+  say('Tahniah! Ini sijil kamu.');
+  $('#bk').onclick=()=>go(lencana);
+  $('#pr').onclick=()=>{try{window.print()}catch(e){$('#sm').textContent='Cetakan tidak dibenarkan di sini. Buka laman Pulau Ilmu di GitHub untuk mencetak.'}};
+  $('#sv').onclick=()=>{try{const svg=$('#cert svg').outerHTML,img=new Image(),c=document.createElement('canvas');c.width=2000;c.height=1400;
+    img.onload=()=>{const x=c.getContext('2d');x.drawImage(img,0,0,2000,1400);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Sijil-PulauIlmu-${S.current}-${s.name}-T${y}.png`;document.body.appendChild(a);a.click();a.remove();$('#sm').textContent='Gambar sijil sedang dimuat turun.'},'image/png')};
+    img.onerror=()=>{$('#sm').textContent='Maaf, gambar tidak dapat disimpan. Cuba butang Cetak.'};
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){$('#sm').textContent='Maaf, gambar tidak dapat disimpan di sini.'}};
 }
 function lencana(){music('map');
   const p=prof();if(!p)return go(home);const s=stats(p);
   app.innerHTML=`<section class="sband" style="--c:#0b5f80"><div class="kk">${kiki('wow',120)}</div><div><h2>Lencana &amp; almari Kiki</h2><div class="bub">Kamu ada ${s.total} bintang. Kumpul lagi untuk buka skaf baharu!</div></div></section>
   <h2 style="font-size:26px">Almari Kiki</h2><div class="card pad1 almari"><div>${kiki('happy',130)}</div><div class="scarves">${SCARF.map(([c,need,nm])=>{const ok=s.total>=need;return`<button class="scarf" data-c="${c}" ${ok?'':'disabled'} aria-pressed="${p.scarf===c}"><span class="sw" style="background:${c}"></span><b>${nm}</b><span>${ok?(p.scarf===c?'Sedang dipakai':'Pakai'):`Perlu ${need} bintang`}</span></button>`}).join('')}</div></div>
   <h2 style="font-size:26px;margin-top:22px">Lencana</h2><div class="badges">${BADGES.map(b=>{const on=p.badges.includes(b[0]);return`<div class="card badge">${medal(b[3],b[4],on,76)}<b>${b[1]}</b><span>${b[2]}</span></div>`}).join('')}</div>
+  <h2 style="font-size:26px;margin-top:22px">Sijil</h2><p class="small" style="margin-top:0">Tamatkan semua topik dalam satu kampung dengan 3 bintang untuk dapat sijil.</p>
+  <div class="certs">${[1,2,3].flatMap(y=>SUBJ.map(sb=>{const k=y+'-'+sb.id,d=(p.certs||{})[k],n=sb.t[y].filter(t=>((p.topics[tkey(sb.id,t[0],y)]||{}).stars||0)>=3).length;
+    return `<button class="card certi${d?'':' off'}" data-k="${k}" ${d?'':'disabled'}>${medal(sb.ch,sb.c,!!d,48)}<span><b>${sb.name}</b><span>Tahun ${y} · ${d?'Lihat sijil':n+'/'+sb.t[y].length+' topik'}</span></span></button>`})).join('')}</div>
   <div class="row" style="margin-top:20px"><button class="btn alt sm" id="bk">← Peta pulau</button></div>`;
+  app.querySelectorAll('.certi:not(.off)').forEach(b=>b.onclick=()=>go(()=>sijil(b.dataset.k)));
   app.querySelectorAll('.scarf').forEach(b=>b.onclick=()=>{p.scarf=b.dataset.c;save();lencana()});
   $('#bk').onclick=()=>go(map);
 }
