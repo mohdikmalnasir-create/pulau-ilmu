@@ -152,6 +152,21 @@ th{color:var(--soft);font-weight:700}.num{text-align:end}
 .certi{display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;text-align:start;color:var(--ink)}.certi b{display:block;font-size:17px;line-height:1.2}.certi span span{font-size:14px;color:var(--soft)}
 .certi.off{cursor:default}.cert{padding:10px;overflow:hidden}
 @media print{.bar,.noprint{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}.cert{box-shadow:none;padding:0}}
+.top{cursor:default}.trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ldone{font-style:normal;font-size:13px;font-weight:700;color:#17794f;background:#dff5e8;padding:0 10px;border-radius:99px}
+.tbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.tbtn .btn{min-height:46px;padding:0 10px}
+.lbody{margin-top:6px}.lintro{margin:0 0 14px;color:var(--soft);font-size:18px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px}.lgrid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.lcard{display:grid;justify-items:center;align-content:center;gap:6px;padding:14px 10px;min-height:96px;border-radius:20px;border:3px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 4px 0 var(--line)}
+.lcard b{font-size:18px;line-height:1.25}.lcard.sm{min-height:52px;padding:8px}.lcard.pop{animation:pop .4s}
+.lvis{font-size:46px;line-height:1.1;display:grid;place-items:center}.lvis svg{max-width:100%;height:auto}.lvis .note,.lvis .coin{margin:0 auto}
+.lbig{font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.15;color:var(--ink)}
+.ar-l{font-family:"Noto Naskh Arabic",serif;font-size:58px;line-height:1.3}.ar-w{font-family:"Noto Naskh Arabic",serif;font-size:44px;line-height:1.4}
+.lnote{font-size:19px}.lnote p{margin:0 0 12px}.lcenter{text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.chip2{min-width:56px;padding:8px 14px;border-radius:14px;background:var(--sun);color:#17324d;font-weight:800;font-size:26px;text-align:center;box-shadow:0 4px 0 #d99a0b}.chip2.q{background:var(--coral);color:#fff;box-shadow:0 4px 0 #c94a30}
+.ltab{border-collapse:collapse;margin:0 auto 12px;font-size:20px}.ltab th,.ltab td{border:2px solid var(--line);padding:8px 16px;text-align:center}
+.lcol{font-size:34px;font-weight:800;line-height:1.3;text-align:center;margin:0 0 12px;font-family:"Baloo 2",monospace}
+.lsteps{margin:0;padding-inline-start:26px}.lsteps li{margin-bottom:8px}
+.blob.sm{width:70px;height:70px}.sifir{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:14px}
 .kiki{display:block;flex:none}
 .kk .kiki{animation:bob 3s ease-in-out infinite}
 @keyframes pop{50%{transform:scale(1.15)}}
@@ -187,7 +202,7 @@ const one=a=>a[rnd(0,a.length-1)];
 const N=5;
 const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dstr(new Date()),yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
 function fix(p){p.topics=p.topics||{};for(const k of Object.keys(p.topics))if(!/^\d-/.test(k)){p.topics['1-'+k]=p.topics[k];delete p.topics[k]}
-  p.year=p.year||1;p.scarf=p.scarf||'#ff6b4a';p.badges=p.badges||[];p.limit=p.limit||0;p.use=p.use||{d:'',s:0,b:0};p.daily=p.daily||{last:'',streak:0,best:0,total:0,days:0};return p}
+  for(const k of Object.keys(p.topics))if(/^\d-pi-nilai$/.test(k)){p.topics[k.replace('nilai','murni')]=p.topics[k];delete p.topics[k]}p.year=p.year||1;p.scarf=p.scarf||'#ff6b4a';p.badges=p.badges||[];p.limit=p.limit||0;p.use=p.use||{d:'',s:0,b:0};p.daily=p.daily||{last:'',streak:0,best:0,total:0,days:0};return p}
 Object.values(S.profiles).forEach(fix);
 const prof=()=>S.profiles[S.current];
 let Y=(prof()||{}).year||1;
@@ -425,7 +440,7 @@ const GEN={
     JAWI6.forEach(([l,n])=>q.push(C(`Cari huruf Jawi ${n}.`,W(n),l,[l,...others(JAWI6.map(x=>x[0]),l,3)],{ar:true})));return pick(q,N)},
   jawiw:()=>{const pool=JAWIW.filter(w=>w[2]<=Y);return pick(Y===3?pool.filter(w=>w[2]===3).concat(pick(pool.filter(w=>w[2]===2),3)):pool,N).map(([j,r])=>C('Baca perkataan Jawi ini.',`<div class="ar-word">${j}</div>`,r,[r,...others(pool.map(x=>x[1]),r,3)],{word:r}))},
   sopan:()=>pick(SOPAN,N).map(([q,e,a])=>C(`${q} Apa yang patut kamu kata?`,B(e),a,[a,...others(SOPANO,a,2)])),
-  nilai:()=>pick(NILAI,N).map(([q,e,a,b,c])=>C(`${q} Apa yang patut kamu buat?`,B(e),a,[a,b,c]))
+  murni:()=>pick(NILAI,N).map(([q,e,a,b,c])=>C(`${q} Apa yang patut kamu buat?`,B(e),a,[a,b,c]))
 };
 function rukun(nm,L){const q=[];L.forEach((x,i)=>{q.push(C(`Rukun ${nm} yang ke-${i+1} ialah?`,`<div class="sum">Ke-${i+1}</div>`,x,[x,...others(L,x,3)]));
   q.push(C(`"${x}" ialah rukun ${nm} yang ke-berapa?`,W(x),`Ke-${i+1}`,[`Ke-${i+1}`,...others(L.map((_,j)=>`Ke-${j+1}`),`Ke-${i+1}`,3)]))});
@@ -449,10 +464,219 @@ const SUBJ=[
     2:[T('telur','Bertelur atau Beranak','Cara haiwan membiak'),T('kitar','Kitaran Hidup','Susun peringkat hidup'),T('serap','Serap Air','Menyerap atau tidak?'),T('apung','Tenggelam atau Terapung','Uji dalam air')],
     3:[T('makan','Makanan Haiwan','Herbivor, karnivor, omnivor'),T('kitar','Kitaran Hidup','Susun peringkat hidup'),T('magnet','Magnet','Ditarik atau tidak?'),T('telur','Bertelur atau Beranak','Cara haiwan membiak')]}},
   {id:'pi',name:'Pendidikan Islam & Moral',c:'#e0a019',ch:'rama',hi:'Salam sayang daripada Kak Rama. Jom belajar adab dan nilai murni.',x:27,y:66,t:{
-    1:[T('hij','Huruf Hijaiyah','Kenal 14 huruf pertama','Pendidikan Islam'),T('jawi','Huruf Jawi','Ca, nga, pa, ga, va, nya','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('sopan','Kata-kata Sopan','Terima kasih, maaf, tolong','Semua murid'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
-    2:[T('hij','Huruf Hijaiyah','Kenal semua huruf','Pendidikan Islam'),T('jawiw','Baca Jawi','Perkataan dua suku kata','Pendidikan Islam'),T('wuduk','Rukun Wuduk','Ikut tertib','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
-    3:[T('hijr','Cari Huruf Hijaiyah','Baca nama, cari huruf','Pendidikan Islam'),T('jawiw','Baca Jawi','Perkataan lebih panjang','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('nilai','Nilai Murni','Apa yang patut dibuat?','Semua murid')]}}
+    1:[T('hij','Huruf Hijaiyah','Kenal 14 huruf pertama','Pendidikan Islam'),T('jawi','Huruf Jawi','Ca, nga, pa, ga, va, nya','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('sopan','Kata-kata Sopan','Terima kasih, maaf, tolong','Semua murid'),T('murni','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
+    2:[T('hij','Huruf Hijaiyah','Kenal semua huruf','Pendidikan Islam'),T('jawiw','Baca Jawi','Perkataan dua suku kata','Pendidikan Islam'),T('wuduk','Rukun Wuduk','Ikut tertib','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('murni','Nilai Murni','Apa yang patut dibuat?','Semua murid')],
+    3:[T('hijr','Cari Huruf Hijaiyah','Baca nama, cari huruf','Pendidikan Islam'),T('jawiw','Baca Jawi','Perkataan lebih panjang','Pendidikan Islam'),T('riman','Rukun Iman','Enam perkara','Pendidikan Islam'),T('rislam','Rukun Islam','Lima perkara','Pendidikan Islam'),T('murni','Nilai Murni','Apa yang patut dibuat?','Semua murid')]}}
 ];
+/* ================= Topik tambahan ================= */
+const KERJA=[['🏃','berlari'],['🏊','berenang'],['📖','membaca'],['😴','tidur'],['✍️','menulis'],['🎨','melukis'],['🧹','menyapu'],['🍳','memasak'],['🚲','berbasikal'],['🎤','menyanyi'],['💃','menari'],['🍽️','makan'],['🥤','minum'],['🧗','memanjat'],['🛁','mandi']];
+const SEERTI=[['cantik','indah'],['pandai','bijak'],['gembira','riang'],['cepat','laju'],['kawan','sahabat'],['emak','ibu'],['ayah','bapa'],['sunyi','sepi'],['kuat','gagah'],['takut','gerun'],['marah','berang'],['mudah','senang'],['bising','riuh']];
+const TANDA=[['Siapakah nama kamu','?'],['Di manakah rumah kamu','?'],['Bilakah kamu pergi ke sekolah','?'],['Apakah warna kegemaran kamu','?'],['Wah, cantiknya bunga itu','!'],['Aduh, sakitnya kaki saya','!'],['Syabas, kamu menang','!'],['Hore, esok cuti sekolah','!'],['Saya suka makan nasi lemak','.'],['Ibu pergi ke pasar','.'],['Adik sedang tidur','.'],['Ayah membaca surat khabar','.']];
+const TNAMA={'.':'noktah','?':'tanda soal','!':'tanda seru'};
+const GANDA=[['budak','🧒'],['buku','📚'],['bunga','🌸'],['kereta','🚗'],['rumah','🏠'],['burung','🐦'],['pokok','🌳'],['kucing','🐱'],['bola','⚽'],['pensel','✏️']];
+const HARI=['Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu','Ahad'];
+const BULAN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const BUNYI=[['cow','🐄','moo'],['dog','🐶','woof'],['cat','🐱','meow'],['duck','🦆','quack'],['sheep','🐑','baa'],['pig','🐷','oink'],['lion','🦁','roar'],['bee','🐝','buzz'],['owl','🦉','hoot'],['snake','🐍','hiss'],['horse','🐴','neigh']];
+const FAMILY=[["Your father's father is your",'grandfather','👴'],["Your mother's mother is your",'grandmother','👵'],['A boy who has the same parents as you is your','brother','👦'],['A girl who has the same parents as you is your','sister','👧'],['Your mum is your','mother','👩'],['Your dad is your','father','👨'],['A very young child is a','baby','👶']];
+const VERBS=[['run','🏃'],['swim','🏊'],['read','📖'],['sleep','😴'],['write','✍️'],['sing','🎤'],['dance','💃'],['eat','🍽️'],['drink','🥤'],['climb','🧗'],['cook','🍳'],['ride','🚲']];
+const PREP=['on the chair','under the chair','next to the chair','in the box'];
+const CUACA=[['☀️','cerah'],['🌧️','hujan'],['☁️','berawan'],['⛈️','ribut petir'],['💨','berangin']];
+const BAHAN=[['susu','🥛','lembu'],['telur','🥚','ayam'],['madu','🍯','lebah'],['kayu','🪵','pokok'],['kertas','📄','pokok'],['benang bulu','🧶','kambing biri-biri'],['kain sutera','🧣','ulat sutera'],['getah','🧤','pokok getah']];
+const GIGI=[['Gigi untuk memotong makanan ialah gigi','✂️','kacip',['kacip','taring','geraham']],['Gigi untuk mengoyak makanan ialah gigi','🍗','taring',['kacip','taring','geraham']],['Gigi untuk mengunyah dan mengisar makanan ialah gigi','🥜','geraham',['kacip','taring','geraham']],['Kita patut memberus gigi sekurang-kurangnya','🪥','2 kali sehari',['2 kali sehari','sekali seminggu','sebulan sekali']],['Makanan yang boleh merosakkan gigi ialah','🍬','gula-gula',['gula-gula','sayur','air kosong']],['Gigi pertama kanak-kanak dipanggil','🦷','gigi susu',['gigi susu','gigi kekal','gigi palsu']],['Gigi yang menggantikan gigi susu dipanggil','🦷','gigi kekal',['gigi kekal','gigi susu','gigi palsu']]];
+const DOA=[['Kamu mahu mula makan.','🍚','Doa sebelum makan'],['Kamu sudah habis makan.','🍽️','Doa selepas makan'],['Kamu mahu tidur.','🛏️','Doa sebelum tidur'],['Kamu baru bangun tidur.','🌅','Doa bangun tidur'],['Kamu mahu masuk ke tandas.','🚻','Doa masuk tandas'],['Kamu keluar dari tandas.','🚻','Doa keluar tandas'],['Kamu mahu naik kenderaan.','🚗','Doa naik kenderaan'],['Kamu mahu mula belajar.','📚','Doa sebelum belajar']];
+const SOLAT=[['Subuh',2],['Zohor',4],['Asar',4],['Maghrib',3],['Isyak',4]];
+const NABI=[['Nabi Muhammad SAW dilahirkan di','Mekah',['Mekah','Madinah','Taif']],['Ibu Nabi Muhammad SAW bernama','Aminah',['Aminah','Khadijah','Halimatus Saadiah']],['Bapa Nabi Muhammad SAW bernama','Abdullah',['Abdullah','Abu Talib','Abdul Muttalib']],['Datuk Nabi Muhammad SAW bernama','Abdul Muttalib',['Abdul Muttalib','Abdullah','Abu Talib']],['Nabi Muhammad SAW dilahirkan pada bulan','Rabiulawal',['Rabiulawal','Ramadan','Syawal']],['Ibu susuan Nabi Muhammad SAW bernama','Halimatus Saadiah',['Halimatus Saadiah','Aminah','Khadijah']],['Bapa saudara yang menjaga Nabi Muhammad SAW bernama','Abu Talib',['Abu Talib','Abdullah','Abdul Muttalib']],['Isteri pertama Nabi Muhammad SAW bernama','Khadijah',['Khadijah','Aminah','Halimatus Saadiah']]];
+const RAYA=[['ketupat dan duit raya','🌙','Hari Raya Aidilfitri'],['angpau dan tanglung merah','🧧','Tahun Baru Cina'],['kolam dan pelita minyak','🪔','Deepavali'],['pokok Krismas','🎄','Krismas'],['tarian ngajat di Sarawak','🌾','Hari Gawai'],['pertandingan Unduk Ngadau di Sabah','🌾','Pesta Kaamatan'],['Jalur Gemilang pada 31 Ogos','🇲🇾','Hari Kebangsaan']];
+const SH2={'bulatan':'<circle cx="60" cy="60" r="46"/>','segi tiga':'<path d="M60 12L110 104H10z"/>','segi empat sama':'<rect x="16" y="16" width="88" height="88"/>','segi empat tepat':'<rect x="4" y="32" width="112" height="56"/>'};
+const shp=(k,c)=>`<svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true"><g fill="${c||'#ffc93c'}" stroke="#17324d" stroke-width="4" stroke-linejoin="round">${SH2[k]}</g></svg>`;
+const SH3={kubus:c=>`<path d="M20 40h56v56H20z" fill="${c}"/><path d="M20 40l20-20h56L76 40z" fill="#fff" opacity=".45"/><path d="M76 40l20-20v56L76 96z" fill="#000" opacity=".2"/><path d="M20 40h56v56H20zM20 40l20-20h56v56L76 96M76 40l20-20" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>`,
+  kuboid:c=>`<path d="M8 52h78v44H8z" fill="${c}"/><path d="M8 52l22-20h78L86 52z" fill="#fff" opacity=".45"/><path d="M86 52l22-20v44L86 96z" fill="#000" opacity=".2"/><path d="M8 52h78v44H8zM8 52l22-20h78v44L86 96M86 52l22-20" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>`,
+  sfera:c=>`<circle cx="60" cy="60" r="44" fill="${c}" stroke="#17324d" stroke-width="3"/><ellipse cx="44" cy="42" rx="14" ry="9" fill="#fff" opacity=".55"/><ellipse cx="60" cy="60" rx="44" ry="12" fill="none" stroke="#17324d" stroke-width="2" stroke-dasharray="4 5" opacity=".5"/>`,
+  silinder:c=>`<path d="M24 30v62a36 12 0 0 0 72 0V30z" fill="${c}" stroke="#17324d" stroke-width="3"/><ellipse cx="60" cy="30" rx="36" ry="12" fill="${c}" stroke="#17324d" stroke-width="3"/><ellipse cx="60" cy="30" rx="36" ry="12" fill="#fff" opacity=".4"/>`,
+  kon:c=>`<path d="M60 10L96 92a36 12 0 0 1-72 0z" fill="${c}" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/><path d="M60 10L96 92a36 12 0 0 1-36 12z" fill="#000" opacity=".15"/>`,
+  piramid:c=>`<path d="M60 12L18 92h60z" fill="${c}"/><path d="M60 12l18 80 26-22z" fill="#000" opacity=".22"/><path d="M60 12L18 92h60l26-22zM60 12l18 80" fill="none" stroke="#17324d" stroke-width="3" stroke-linejoin="round"/>`};
+const shp3=(k,c)=>`<svg viewBox="0 0 120 112" width="160" height="150" aria-hidden="true">${SH3[k](c||'#2f73d9')}</svg>`;
+function plant(hl){const C=k=>k===hl?'#2f73d9':null;
+  return `<svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true"><rect x="0" y="150" width="200" height="50" fill="#c79a6b"/><rect x="0" y="146" width="200" height="6" fill="#8bc34a"/>
+  <g stroke="${C('akar')||'#7a4a1f'}" stroke-width="${hl==='akar'?6:4}" fill="none" stroke-linecap="round"><path d="M100 150q-4 18-24 34M100 150q2 20 2 40M100 150q6 16 26 30M90 170l-12 4M112 170l12 2"/></g>
+  <path d="M96 150V60h8v90z" fill="${C('batang')||'#6b8e23'}" ${hl==='batang'?'stroke="#17324d" stroke-width="2"':''}/>
+  <g fill="${C('daun')||'#2fae62'}" ${hl==='daun'?'stroke="#17324d" stroke-width="2"':''}><ellipse cx="72" cy="112" rx="26" ry="11" transform="rotate(-20 72 112)"/><ellipse cx="128" cy="96" rx="26" ry="11" transform="rotate(20 128 96)"/></g>
+  <path d="M104 80q20-6 30 4" stroke="#6b8e23" stroke-width="4" fill="none"/><circle cx="136" cy="92" r="11" fill="${C('buah')||'#e53935'}" ${hl==='buah'?'stroke="#17324d" stroke-width="2"':''}/>
+  <g fill="${C('bunga')||'#ffc93c'}" ${hl==='bunga'?'stroke="#17324d" stroke-width="2"':''}>${[0,72,144,216,288].map(a=>`<ellipse cx="100" cy="36" rx="9" ry="16" transform="rotate(${a} 100 50)"/>`).join('')}</g><circle cx="100" cy="50" r="9" fill="#ff8a3d"/></svg>`}
+const PARTS=['akar','batang','daun','bunga','buah'];
+const PFUNG=[['menyerap air dari tanah','akar'],['membuat makanan untuk tumbuhan','daun'],['menyokong dan memegang tumbuhan supaya tegak','batang'],['menghasilkan biji benih','buah']];
+function prep(k){const ball={'on the chair':[112,64],'under the chair':[112,114],'next to the chair':[168,114],'in the box':[40,96]}[k];
+  const b=`<circle cx="${ball[0]}" cy="${ball[1]}" r="10" fill="#e53935" stroke="#17324d" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 200 140" width="260" height="182" aria-hidden="true"><rect x="0" y="125" width="200" height="15" fill="#e2b86a"/>
+  <g fill="#8a5a2b"><rect x="132" y="28" width="8" height="55" rx="2"/><rect x="88" y="74" width="54" height="9" rx="2"/><rect x="92" y="83" width="6" height="42"/><rect x="132" y="83" width="6" height="42"/></g>
+  ${k==='in the box'?b:''}<rect x="15" y="92" width="50" height="33" fill="#c98a4b" stroke="#6b3f1d" stroke-width="2"/><path d="M15 92l-6-8M65 92l6-8" stroke="#6b3f1d" stroke-width="3"/>${k!=='in the box'?b:''}</svg>`}
+const chips=(a,hole)=>`<div class="chips">${a.map((x,i)=>`<span class="chip2${i===hole?' q':''}">${i===hole?'?':x}</span>`).join('')}</div>`;
+Object.assign(GEN,{
+  hilang:()=>pick(WORDS.filter(w=>w.sy.length===2),N).map(w=>{const h=rnd(0,1),a=w.sy[h],pool=[...new Set(WORDS.flatMap(x=>x.sy))];
+    return C('Pilih suku kata yang hilang.',B(w.e)+chips(w.sy,h),a,[a,...others(pool,a,3)],{say:'Pilih suku kata yang hilang untuk perkataan, '+w.w,word:w.w})}),
+  kerja:()=>pick(KERJA,N).map(([e,k])=>C('Apakah perbuatan dalam gambar?',B(e),k,[k,...others(KERJA.map(x=>x[1]),k,3)],{word:k})),
+  seerti:()=>pick(SEERTI,N).map(p=>{const[a,b]=Math.random()<.5?p:[p[1],p[0]];return C(`Apakah kata yang sama maksud dengan "${a}"?`,W(a),b,[b,...others(SEERTI.flat().filter(x=>x!==a),b,3)],{say:`Apakah kata yang sama maksud dengan perkataan ${a}?`,word:b})}),
+  tanda:()=>pick(TANDA,N).map(([t,a])=>C('Pilih tanda baca yang betul.',W(t+' ___'),a,['.','?','!'],{word:TNAMA[a]})),
+  ganda:()=>pick(GANDA,N).map(([n,e])=>C(`Banyak ${n}. Apakah kata gandanya?`,B(e.repeat(3)),`${n}-${n}`,[`${n}-${n}`,`${n}${n}`,`${n} ${n}`,`${n}-${n}-${n}`],{word:`${n}-${n}`})),
+  bentuk2:()=>{const K=Object.keys(SH2),q=K.map(k=>C('Apakah nama bentuk ini?',shp(k,one(['#ffc93c','#ff8fc7','#7fd6ff','#7ac943'])),k,K));
+    q.push(C('Berapakah sisi segi tiga?',shp('segi tiga'),3,[2,3,4,5]),C('Berapakah sisi segi empat sama?',shp('segi empat sama'),4,[3,4,5,6]),C('Bentuk manakah tiada bucu?',W('Tiada bucu'),'bulatan',K));return pick(q,N)},
+  bentuk3:()=>{const K=Object.keys(SH3),q=K.map(k=>C('Apakah nama bentuk ini?',shp3(k,one(['#2f73d9','#ff6b4a','#2fae62','#8a5cd6'])),k,[k,...others(K,k,3)]));
+    [['Bola','⚽','sfera'],['Dadu','🎲','kubus'],['Tin susu','🥫','silinder'],['Kotak hadiah','🎁','kuboid']].forEach(([n,e,k])=>q.push(C(`${n} berbentuk apa?`,B(e),k,[k,...others(K,k,3)])));return pick(q,N)},
+  pola:()=>many(()=>{const st=Y===1?one([1,2]):Y===2?one([2,5,10]):one([50,100,1000]),up=Math.random()<.7,s0=Y===1?rnd(up?1:12,up?10:20):Y===2?st*rnd(up?1:6,up?6:12):st*rnd(up?1:6,up?5:9);
+    const a=Array.from({length:5},(_,i)=>s0+(up?1:-1)*st*i),h=rnd(2,4),ans=a[h];
+    return C('Apakah nombor yang hilang?',chips(a.map(fmt),h),fmt(ans),bigOpts(ans,[st,1,st*2]).map(fmt),{say:'Cari nombor yang hilang dalam pola ini.'})}),
+  hari:()=>{const q=[];HARI.forEach((h,i)=>{q.push(C(`Hari selepas ${h} ialah?`,W(h+' → ?'),HARI[(i+1)%7],[HARI[(i+1)%7],...others(HARI,HARI[(i+1)%7],3)]));q.push(C(`Hari sebelum ${h} ialah?`,W('? → '+h),HARI[(i+6)%7],[HARI[(i+6)%7],...others(HARI,HARI[(i+6)%7],3)]))});
+    q.push(C('Berapa hari dalam seminggu?',B('📅'),7,[5,6,7,8]));return pick(q,N)},
+  bulan:()=>{const q=[];BULAN.forEach((b,i)=>{if(i<11)q.push(C(`Bulan selepas ${b} ialah?`,W(b+' → ?'),BULAN[i+1],[BULAN[i+1],...others(BULAN,BULAN[i+1],3)]));q.push(C(`Bulan ke-${i+1} ialah?`,`<div class="sum">Ke-${i+1}</div>`,b,[b,...others(BULAN,b,3)]))});
+    q.push(C('Berapa bulan dalam setahun?',B('📅'),12,[10,11,12,13]),C('Hari Kebangsaan disambut pada bulan?',B('🇲🇾'),'Ogos',['Ogos','Mac','Disember','Jun']));return pick(q,N)},
+  genap:()=>many(()=>{const n=rnd(Y===2?10:100,Y===2?99:999),a=n%2?'Ganjil':'Genap';return C(`Nombor ${fmt(n)} ialah nombor genap atau ganjil?`,`<div class="sum">${fmt(n)}</div>`,a,['Genap','Ganjil'])}),
+  ukur:()=>many(()=>{const t=rnd(0,4),a=rnd(1,9);
+    if(t===0)return C(`${a} m = ? cm`,`<div class="sum">${a} m = ? cm</div>`,a*100,[a*10,a*100,a*1000,a],{say:`${a} meter sama dengan berapa sentimeter?`});
+    if(t===1)return C(`${a} kg = ? g`,`<div class="sum">${a} kg = ? g</div>`,a*1000,[a*10,a*100,a*1000,a],{say:`${a} kilogram sama dengan berapa gram?`});
+    if(t===2)return C(`${a} l = ? ml`,`<div class="sum">${a} l = ? ml</div>`,a*1000,[a*10,a*100,a*1000,a],{say:`${a} liter sama dengan berapa mililiter?`});
+    if(t===3)return C(`${a*100} cm = ? m`,`<div class="sum">${a*100} cm = ? m</div>`,a,[a,a*10,a*100,a+1],{say:`${a*100} sentimeter sama dengan berapa meter?`});
+    let b;do{b=rnd(5,50)*10}while(b===a*100);return C('Manakah lebih panjang?',W(`${a} m atau ${b} cm`),a*100>b?`${a} m`:`${b} cm`,[`${a} m`,`${b} cm`])}),
+  numbers:()=>pick(Array.from({length:10},(_,i)=>Y===1?i+1:i+11),N).map(n=>Math.random()<.5?C('Which word is this number?',`<div class="sum">${n}</div>`,NUMW[n],[NUMW[n],...others(NUMW.slice(Y===1?1:11,Y===1?11:21),NUMW[n],3)],{lang:'en',say:'Which word is this number?',word:NUMW[n]})
+    :C(`Which number is "${NUMW[n]}"?`,W(NUMW[n]),n,numOpts(n,1),{lang:'en',say:`Which number is ${NUMW[n]}?`,word:String(n)})),
+  bunyi:()=>pick(BUNYI,N).map(([a,e,s])=>C(`Which animal says "${s}"?`,W(`"${s}!"`),`${a}`,[a,...others(BUNYI.map(x=>x[0]),a,3)],{lang:'en',say:`Which animal says ${s}?`,word:a})),
+  family:()=>pick(FAMILY,N).map(([q,a,e])=>C(`${q} ___.`,B(e),a,[a,...others(FAMILY.map(x=>x[1]),a,3)],{lang:'en',word:a})),
+  verbs:()=>pick(VERBS,N).map(([v,e])=>C('What action is this?',B(e),v,[v,...others(VERBS.map(x=>x[0]),v,3)],{lang:'en',word:v})),
+  days:()=>{const q=[];DAYS.forEach((d,i)=>{q.push(C(`What day comes after ${d}?`,W(d+' → ?'),DAYS[(i+1)%7],[DAYS[(i+1)%7],...others(DAYS,DAYS[(i+1)%7],3)],{lang:'en',word:DAYS[(i+1)%7]}));
+    q.push(C(`What day comes before ${d}?`,W('? → '+d),DAYS[(i+6)%7],[DAYS[(i+6)%7],...others(DAYS,DAYS[(i+6)%7],3)],{lang:'en',word:DAYS[(i+6)%7]}))});return pick(q,N)},
+  prep:()=>Array.from({length:N},()=>{const k=one(PREP);return C('Where is the ball?',prep(k),k,PREP,{lang:'en',word:'The ball is '+k})}),
+  tumbuhan:()=>{const q=PARTS.map(k=>C('Bahagian tumbuhan berwarna biru ialah?',plant(k),k,[k,...others(PARTS,k,3)]));
+    if(Y>=2)PFUNG.forEach(([f,k])=>q.push(C(`Bahagian manakah ${f}?`,plant(''),k,[k,...others(PARTS,k,3)])));return pick(q,N)},
+  cuaca:()=>{const q=CUACA.map(([e,c])=>C('Bagaimanakah cuaca ini?',B(e),c,[c,...others(CUACA.map(x=>x[1]),c,3)]));
+    q.push(C('Apa yang patut dibawa ketika hujan?',B('🌧️'),'payung',['payung','cermin mata hitam','kipas','bola']),C('Ketika ribut petir, kita patut?',B('⛈️'),'Berlindung di dalam rumah',['Berlindung di dalam rumah','Bermain di padang','Berenang di sungai']));return pick(q,N)},
+  bahan:()=>pick(BAHAN,N).map(([n,e,s])=>C(`Dari manakah kita dapat ${n}?`,B(e),s,[s,...others(BAHAN.map(x=>x[2]),s,3)])),
+  gigi:()=>pick(GIGI,N).map(([q,e,a,o])=>C(q+' ___.',B(e),a,o)),
+  doa:()=>pick(DOA,N).map(([q,e,a])=>C(`${q} Doa apa yang dibaca?`,B(e),a,[a,...others(DOA.map(x=>x[2]),a,3)])),
+  solat:()=>{const q=[];SOLAT.forEach(([n,r],i)=>{q.push(C(`Solat ${n} ada berapa rakaat?`,B('🕌'),r,[2,3,4]));if(i<4)q.push(C(`Solat selepas ${n} ialah solat?`,W(n+' → ?'),SOLAT[i+1][0],[SOLAT[i+1][0],...others(SOLAT.map(x=>x[0]),SOLAT[i+1][0],3)]))});
+    q.push(C('Berapakah solat fardu dalam sehari?',B('🕌'),5,[3,4,5,6]),C('Solat fardu yang pertama dalam sehari ialah?',B('🌅'),'Subuh',['Subuh','Zohor','Asar','Isyak']),C('Solat Maghrib ditunaikan selepas matahari?',B('🌇'),'terbenam',['terbenam','terbit','tegak di atas kepala']));return pick(q,N)},
+  nabi:()=>pick(NABI,N).map(([q,a,o])=>C(q+' ___.',B('📖'),a,o)),
+  raya:()=>pick(RAYA,N).map(([x,e,a])=>C(`Perayaan dengan ${x} ialah?`,B(e),a,[a,...others(RAYA.map(r=>r[2]),a,3)]))
+});
+const ADD={bm:{1:[T('hilang','Suku Kata Hilang','Bu __ jadi buku'),T('kerja','Kata Kerja','Apa yang dia buat?')],2:[T('kerja','Kata Kerja','Apa yang dia buat?'),T('seerti','Kata Seerti','Cantik sama dengan indah')],3:[T('seerti','Kata Seerti','Cantik sama dengan indah'),T('tanda','Tanda Baca','Noktah, tanda soal, tanda seru'),T('ganda','Kata Ganda','Buku-buku, bunga-bunga')]},
+  mt:{1:[T('bentuk2','Bentuk 2D','Bulatan, segi tiga, segi empat'),T('pola','Pola Nombor','Cari nombor yang hilang'),T('hari','Hari dalam Seminggu','Isnin hingga Ahad')],2:[T('bentuk3','Bentuk 3D','Kubus, sfera, silinder, kon'),T('genap','Genap dan Ganjil','2, 4, 6 atau 1, 3, 5?'),T('pola','Pola Nombor','Bilang 2, 5 dan 10'),T('bulan','Bulan dalam Setahun','Januari hingga Disember')],3:[T('ukur','Ukuran','Meter, kilogram, liter'),T('pola','Pola Nombor','Bilang 50, 100 dan 1 000'),T('genap','Genap dan Ganjil','Nombor tiga digit')]},
+  bi:{1:[T('numbers','Numbers','One to ten'),T('bunyi','Animal Sounds','Moo, woof, meow'),T('family','My Family','Mother, father, baby')],2:[T('numbers','Numbers','Eleven to twenty'),T('verbs','Action Words','Run, swim, read'),T('days','Days of the Week','Monday to Sunday')],3:[T('prep','In, On, Under','Where is the ball?'),T('days','Days of the Week','Before and after'),T('verbs','Action Words','Run, swim, read')]},
+  sn:{1:[T('tumbuhan','Bahagian Tumbuhan','Akar, batang, daun'),T('cuaca','Cuaca','Cerah, hujan, berawan')],2:[T('tumbuhan','Bahagian Tumbuhan','Bahagian dan fungsinya'),T('cahaya','Sumber Cahaya','Matahari, lampu, lilin'),T('bahan','Asal Bahan','Susu dari lembu')],3:[T('gigi','Gigi Kita','Kacip, taring, geraham'),T('bahan','Asal Bahan','Dari mana datangnya?'),T('cahaya','Sumber Cahaya','Matahari, lampu, lilin')]},
+  pi:{1:[T('doa','Doa Harian','Doa makan, tidur, belajar','Pendidikan Islam'),T('raya','Perayaan di Malaysia','Raya, Tahun Baru Cina, Deepavali','Semua murid')],2:[T('solat','Solat Fardu','Lima waktu dan rakaat','Pendidikan Islam'),T('doa','Doa Harian','Bila doa dibaca?','Pendidikan Islam'),T('raya','Perayaan di Malaysia','Raya, Tahun Baru Cina, Deepavali','Semua murid')],3:[T('solat','Solat Fardu','Lima waktu dan rakaat','Pendidikan Islam'),T('nabi','Sirah Nabi','Kehidupan Nabi Muhammad SAW','Pendidikan Islam'),T('raya','Perayaan di Malaysia','Kenali perayaan rakan','Semua murid')]}};
+BIN.cahaya={a:'Sumber cahaya',b:'Bukan sumber cahaya',ask:'Adakah ini sumber cahaya?',A:[['matahari','☀️'],['lampu suluh','🔦'],['lilin','🕯️'],['mentol','💡'],['api unggun','🔥']],B:[['buku','📚'],['kerusi','🪑'],['batu','🪨'],['bola','⚽'],['pokok','🌳']]};
+GEN.cahaya=binGen('cahaya');
+SUBJ.forEach(x=>[1,2,3].forEach(y=>x.t[y].push(...((ADD[x.id]||{})[y]||[]))));
+/* ================= Mod Belajar ================= */
+// Jenis slaid: {t:'note',title,html,say} | {t:'grid',title,intro,items:[[vis,label,sayText]],cols}
+const Ln=(title,html,say)=>({t:'note',title,html,say:say||title});
+const Lg=(title,items,intro,o)=>Object.assign({t:'grid',title,items,intro:intro||''},o||{});
+const BIGS=t=>`<span class="lbig">${t}</span>`;
+const LES={
+  suku:()=>[Ln('Apa itu suku kata?',`<p>Perkataan dibina daripada <b>suku kata</b>. Sebut perlahan-lahan dan tepuk tangan untuk setiap suku kata.</p>${chips(['bo','la'],-1)}<p class="lcenter">bo + la = <b>bola</b> ⚽</p>`,'Perkataan dibina daripada suku kata. Bo, la, bola.'),
+    Lg('Ketik dan dengar',pick(WORDS.filter(w=>Y===1?w.sy.length===2:w.sy.length>=2),8).map(w=>[w.e,w.sy.join(' - '),w.sy.join(', ')+'. '+w.w]),'Ketik setiap kad untuk dengar suku kata.')],
+  hilang:()=>LES.suku(),
+  padan:()=>[Lg('Kenali nama gambar',pick(WORDS.filter(w=>Y===1?w.sy.length===2:true),9).map(w=>[w.e,w.w,w.w]),'Ketik gambar untuk dengar namanya.')],
+  huruf:()=>{const seen={},it=[];WORDS.forEach(w=>{if(!seen[w.w[0]]&&w.sy.length===2){seen[w.w[0]]=1;it.push([w.e,`${w.w[0]} untuk ${w.w}`,`${w.w[0]}. ${w.w}`])}});
+    return [Ln('Huruf awal',`<p>Huruf awal ialah <b>huruf pertama</b> dalam sesuatu perkataan.</p><p class="lcenter">${BIGS('<u>b</u>ola')} ⚽</p><p>Huruf awal bagi <b>bola</b> ialah <b>b</b>.</p>`,'Huruf awal ialah huruf pertama dalam perkataan. Huruf awal bagi bola ialah b.'),Lg('Ketik dan dengar',it.slice(0,12),'Dengar bunyi huruf awal setiap perkataan.')]},
+  surih:()=>[Ln('Cara menyurih huruf',`<ol class="lsteps"><li>Letak jari di hujung garisan huruf.</li><li>Ikut garisan perlahan-lahan.</li><li>Jangan angkat jari sehingga satu garisan siap.</li><li>Tekan <b>Siap</b> bila huruf penuh berwarna.</li></ol>`,'Letak jari di hujung garisan. Ikut garisan perlahan-lahan. Tekan siap bila huruf penuh berwarna.'),
+    Lg('Huruf yang akan disurih',(Y===1?['a','e','i','o','u']:['b','d','k','m','s']).map(l=>[`<span class="lbig">${l}</span>`,`huruf ${l}`,`huruf ${l}`]),Y===1?'Lima huruf vokal.':'Lima huruf konsonan.')],
+  lawan:()=>[Ln('Kata lawan',`<p><b>Kata lawan</b> ialah perkataan yang maksudnya bertentangan.</p><p class="lcenter">${BIGS('besar ↔ kecil')}</p>`,'Kata lawan ialah perkataan yang maksudnya bertentangan. Besar, lawannya kecil.'),Lg('Pasangan kata lawan',LAWAN.slice(0,12).map(([a,b])=>['',`${a} ↔ ${b}`,`${a}, lawannya ${b}`]),'Ketik untuk dengar.')],
+  seerti:()=>[Ln('Kata seerti',`<p><b>Kata seerti</b> ialah perkataan yang <b>sama maksud</b>.</p><p class="lcenter">${BIGS('cantik = indah')}</p>`,'Kata seerti ialah perkataan yang sama maksud. Cantik sama dengan indah.'),Lg('Pasangan kata seerti',SEERTI.map(([a,b])=>['',`${a} = ${b}`,`${a}, sama dengan ${b}`]),'Ketik untuk dengar.')],
+  penjodoh:()=>[Lg('Penjodoh bilangan',[['🐱','seekor','seekor kucing, untuk haiwan'],['🚗','sebuah','sebuah kereta, untuk benda besar'],['🍎','sebiji','sebiji epal, untuk benda kecil dan bulat'],['👕','sehelai','sehelai baju, untuk benda nipis'],['✏️','sebatang','sebatang pensel, untuk benda panjang'],['🧑‍🏫','seorang','seorang guru, untuk manusia'],['🌸','sekuntum','sekuntum bunga'],['👟','sepasang','sepasang kasut, untuk dua benda yang sama']].map(([e,p,s])=>[e,p,s]),'Penjodoh bilangan digunakan untuk membilang benda. Ketik untuk dengar contoh.')],
+  ayat:()=>[Ln('Ayat yang betul',`<p>Ayat dimulakan dengan <b>huruf besar</b> dan diakhiri dengan <b>noktah</b>.</p>${chips(['Ali','pergi','ke','sekolah.'],-1)}<p>Susunan biasa: <b>siapa</b> → <b>buat apa</b> → <b>di mana</b>.</p>`,'Ayat dimulakan dengan huruf besar dan diakhiri dengan noktah. Ali pergi ke sekolah.'),
+    Lg('Contoh ayat',AYAT.slice(0,8).map(([s,e])=>[e,s+'.',s]),'Ketik untuk dengar ayat.',{wide:1})],
+  tanda:()=>[Lg('Tanda baca',[[BIGS('.'),'noktah','Noktah digunakan di akhir ayat biasa. Ibu pergi ke pasar.'],[BIGS('?'),'tanda soal','Tanda soal digunakan di akhir ayat tanya. Siapakah nama kamu?'],[BIGS('!'),'tanda seru','Tanda seru digunakan untuk perasaan, contohnya terkejut atau gembira. Wah, cantiknya!']],'Ketik setiap tanda baca untuk dengar bila ia digunakan.'),
+    Lg('Contoh',[['','Ibu pergi ke pasar.','Ayat biasa, noktah'],['','Siapakah nama kamu?','Ayat tanya, tanda soal'],['','Wah, cantiknya bunga itu!','Ayat perasaan, tanda seru']],'',{wide:1})],
+  ganda:()=>[Ln('Kata ganda',`<p><b>Kata ganda</b> menunjukkan <b>banyak</b>. Perkataan diulang dan diletakkan tanda sempang ( - ).</p><p class="lcenter">📚📚📚 → ${BIGS('buku-buku')}</p>`,'Kata ganda menunjukkan banyak. Buku, buku-buku.'),Lg('Contoh kata ganda',GANDA.map(([n,e])=>[e,`${n}-${n}`,`${n}-${n}`]),'Ketik untuk dengar.')],
+  kerja:()=>[Lg('Kata kerja',KERJA.slice(0,12).map(([e,k])=>[e,k,k]),'Kata kerja ialah perkataan yang menunjukkan perbuatan. Ketik untuk dengar.')],
+  kira:()=>[Ln('Mari mengira',`<p>Sentuh setiap objek satu demi satu sambil menyebut nombor.</p><p class="lcenter">🍎🍎🍎🍎🍎<br>${BIGS('1, 2, 3, 4, 5')}</p><p>Objek yang terakhir memberitahu jumlahnya: <b>5</b>.</p>`,'Sentuh setiap objek satu demi satu sambil menyebut nombor. Satu, dua, tiga, empat, lima.'),
+    Lg('Nombor 1 hingga 15',Array.from({length:15},(_,i)=>[`<span class="lbig">${i+1}</span>`,'⭐'.repeat(Math.min(i+1,5))+(i+1>5?' …':''),String(i+1)]),'Ketik untuk dengar nombor.')],
+  banding:()=>[Ln('Membanding nombor',`<p>Bandingkan digit <b>ratus</b> dahulu. Jika sama, bandingkan digit <b>puluh</b>, kemudian <b>sa</b>.</p><p class="lcenter">${BIGS('<u>4</u>25 &gt; <u>3</u>98')}</p><p>4 ratus lebih besar daripada 3 ratus.</p>`,'Bandingkan digit ratus dahulu. Empat ratus dua puluh lima lebih besar daripada tiga ratus sembilan puluh lapan.')],
+  nilai:()=>[Ln('Nilai tempat',`<table class="ltab"><tr><th>Ribu</th><th>Ratus</th><th>Puluh</th><th>Sa</th></tr><tr><td>3</td><td>7</td><td>4</td><td>2</td></tr><tr><td>3 000</td><td>700</td><td>40</td><td>2</td></tr></table><p>Dalam <b>3 742</b>, nilai digit 7 ialah <b>700</b> kerana ia di tempat ratus.</p>`,'Dalam tiga ribu tujuh ratus empat puluh dua, nilai digit tujuh ialah tujuh ratus, kerana ia di tempat ratus.')],
+  tambah:()=>Y===1?[Ln('Tambah bermaksud cantum',`<p class="lcenter">🍎🍎🍎 + 🍎🍎 = 🍎🍎🍎🍎🍎</p><p class="lcenter">${BIGS('3 + 2 = 5')}</p><p>Cantumkan kedua-dua kumpulan, kemudian kira semuanya.</p>`,'Tambah bermaksud cantum. Tiga tambah dua sama dengan lima.')]
+    :[Ln('Tambah ikut lajur',`<pre class="lcol">   4 7\n + 2 8\n ─────\n   7 5</pre><p>Tambah lajur <b>sa</b> dahulu: 7 + 8 = 15. Tulis <b>5</b>, bawa <b>1</b> ke lajur puluh. Kemudian 4 + 2 + 1 = <b>7</b>.</p>`,'Tambah lajur sa dahulu. Tujuh tambah lapan sama dengan lima belas. Tulis lima, bawa satu ke lajur puluh.')],
+  tolak:()=>Y===1?[Ln('Tolak bermaksud ambil keluar',`<p class="lcenter">🐟🐟🐟🐟🐟 ambil 2</p><p class="lcenter">${BIGS('5 − 2 = 3')}</p><p>Kira berapa yang <b>tinggal</b>.</p>`,'Tolak bermaksud ambil keluar. Lima tolak dua sama dengan tiga.')]
+    :[Ln('Tolak ikut lajur',`<pre class="lcol">   6 2\n − 2 7\n ─────\n   3 5</pre><p>2 tidak boleh tolak 7, jadi <b>pinjam 1 puluh</b>: 12 − 7 = <b>5</b>. Lajur puluh tinggal 5: 5 − 2 = <b>3</b>.</p>`,'Dua tidak boleh tolak tujuh, jadi pinjam satu puluh. Dua belas tolak tujuh sama dengan lima.')],
+  darab:()=>[Ln('Darab ialah tambah berulang',`<p class="lcenter">⭐⭐ ⭐⭐ ⭐⭐</p><p class="lcenter">${BIGS('3 × 2 = 2 + 2 + 2 = 6')}</p>`,'Darab ialah tambah berulang. Tiga darab dua sama dengan dua tambah dua tambah dua, iaitu enam.'),
+    {t:'sifir',title:'Sifir',nums:Y===2?[2,3,4,5,10]:[6,7,8,9],say:'Pilih sifir dan baca bersama-sama.'}],
+  bahagi:()=>[Ln('Bahagi sama rata',`<p class="lcenter">🍪🍪🍪🍪🍪🍪 untuk 2 orang</p><p class="lcenter">🍪🍪🍪 | 🍪🍪🍪</p><p class="lcenter">${BIGS('6 ÷ 2 = 3')}</p><p>Bahagi ialah lawan darab: 2 × 3 = 6, jadi 6 ÷ 2 = 3.</p>`,'Enam biskut dibahagi sama rata kepada dua orang. Setiap orang dapat tiga.'),{t:'sifir',title:'Gunakan sifir',nums:[2,3,4,5,6,7,8,9],say:'Gunakan sifir untuk membahagi.'}],
+  pecahan:()=>[Lg('Pecahan',[[pie(1,2),'1/2','satu per dua, separuh'],[pie(1,3),'1/3','satu per tiga'],[pie(1,4),'1/4','satu per empat, suku'],[pie(3,4),'3/4','tiga per empat']],'Nombor bawah ialah jumlah bahagian. Nombor atas ialah bahagian yang berwarna.')],
+  wang:()=>Y===1?[Lg('Wang kertas Malaysia',[1,5,10].map(v=>[`<div class="note n${v}">RM${v}</div>`,`RM${v}`,`${v} ringgit`]),'Ketik untuk dengar nilainya.')]
+    :Y===2?[Lg('Syiling dan wang kertas',[[`<div class="coin c10">10 sen</div>`,'10 sen','sepuluh sen'],[`<div class="coin c20">20 sen</div>`,'20 sen','dua puluh sen'],[`<div class="coin c50">50 sen</div>`,'50 sen','lima puluh sen'],[`<div class="note n1">RM1</div>`,'RM1 = 100 sen','satu ringgit sama dengan seratus sen']],'100 sen sama dengan RM1.')]
+    :[Ln('Mengira baki',`<p><b>Baki</b> = wang dibayar − harga barang.</p><p class="lcenter">Bayar RM5.00, harga RM3.20</p><p class="lcenter">${BIGS('RM5.00 − RM3.20 = RM1.80')}</p>`,'Baki sama dengan wang dibayar tolak harga barang. Lima ringgit tolak tiga ringgit dua puluh sen, bakinya satu ringgit lapan puluh sen.')],
+  masa:()=>[Ln('Membaca jam',`<div class="lcenter">${clock(3,0)}</div><p><b>Jarum pendek</b> menunjukkan jam. <b>Jarum panjang</b> menunjukkan minit. Bila jarum panjang di angka 12, sebut "pukul tepat".</p>`,'Jarum pendek menunjukkan jam. Jarum panjang menunjukkan minit. Ini pukul tiga tepat.'),
+    ...(Y===2?[Lg('Setengah dan suku jam',[[clock(3,30),'3:30','pukul tiga setengah'],[clock(3,15),'3:15','pukul tiga suku'],[clock(3,45),'3:45','pukul tiga empat puluh lima minit']],'Jarum panjang di angka 6 bermaksud setengah jam.')]:[])],
+  bentuk2:()=>[Lg('Bentuk 2D',[[shp('bulatan','#ffc93c'),'bulatan','bulatan, tiada sisi lurus dan tiada bucu'],[shp('segi tiga','#ff8fc7'),'segi tiga · 3 sisi','segi tiga, ada tiga sisi'],[shp('segi empat sama','#7fd6ff'),'segi empat sama · 4 sisi','segi empat sama, empat sisi sama panjang'],[shp('segi empat tepat','#7ac943'),'segi empat tepat · 4 sisi','segi empat tepat, empat sisi, dua panjang dan dua pendek']],'Ketik setiap bentuk.')],
+  bentuk3:()=>[Lg('Bentuk 3D',[['kubus','🎲'],['kuboid','🎁'],['sfera','⚽'],['silinder','🥫'],['kon','🍦'],['piramid','🔺']].map(([k,e])=>[shp3(k,'#2f73d9'),`${k} ${e}`,k]),'Ketik setiap bentuk. Emoji menunjukkan contoh objek.')],
+  pola:()=>[Ln('Pola nombor',`<p>Cari <b>beza</b> antara dua nombor bersebelahan, kemudian teruskan.</p>${chips(Y===1?['2','4','6','8','?']:Y===2?['10','20','30','40','?']:['200','300','400','500','?'],4)}<p class="lcenter">${Y===1?'Tambah 2 setiap kali → 10':Y===2?'Tambah 10 setiap kali → 50':'Tambah 100 setiap kali → 600'}</p>`,'Cari beza antara dua nombor bersebelahan, kemudian teruskan pola.')],
+  hari:()=>[Lg('Hari dalam seminggu',HARI.map((h,i)=>[`<span class="lbig">${i+1}</span>`,h,h]),'Ada tujuh hari dalam seminggu. Ketik untuk dengar.')],
+  bulan:()=>[Lg('Bulan dalam setahun',BULAN.map((b,i)=>[`<span class="lbig">${i+1}</span>`,b,b]),'Ada dua belas bulan dalam setahun.')],
+  genap:()=>[Ln('Genap dan ganjil',`<p>Lihat <b>digit terakhir</b>.</p><p><b>Genap:</b> berakhir dengan 0, 2, 4, 6, 8</p><p><b>Ganjil:</b> berakhir dengan 1, 3, 5, 7, 9</p><p class="lcenter">${BIGS('3<u>4</u> genap · 4<u>7</u> ganjil')}</p>`,'Lihat digit terakhir. Genap berakhir dengan kosong, dua, empat, enam, lapan. Ganjil berakhir dengan satu, tiga, lima, tujuh, sembilan.')],
+  ukur:()=>[Ln('Unit ukuran',`<table class="ltab"><tr><td>1 m</td><td>=</td><td>100 cm</td></tr><tr><td>1 kg</td><td>=</td><td>1 000 g</td></tr><tr><td>1 l</td><td>=</td><td>1 000 ml</td></tr></table><p>Tukar unit besar kepada unit kecil: <b>darab</b>. Contoh 3 m = 3 × 100 = 300 cm.</p>`,'Satu meter sama dengan seratus sentimeter. Satu kilogram sama dengan seribu gram. Satu liter sama dengan seribu mililiter.')],
+  phon:()=>[Lg('Letter sounds',EN.filter(w=>w.w.length<=5).slice(0,12).map(w=>[w.e,`${w.w[0]} is for ${w.w}`,`${w.w[0]}. ${w.w}`]),'Tap a card to hear the first letter.',{lang:'en'})],
+  enword:()=>[Lg('Picture words',pick(EN.filter(w=>Y===1?w.w.length<=4:Y===2?w.w.length>=4&&w.w.length<=6:w.w.length>=5),9).map(w=>[w.e,w.w,w.w]),'Tap a picture to hear the word.',{lang:'en'})],
+  spell:()=>[Lg('Listen and spell',pick(EN.filter(w=>Y===1?w.w.length===3:Y===2?w.w.length>=4&&w.w.length<=5:w.w.length>=6),8).map(w=>[w.e,w.w.split('').join(' '),w.w+'. '+w.w.split('').join(', ')]),'Tap a card to hear the word spelled out.',{lang:'en'})],
+  colour:()=>[Lg('Colours',COL.map(([n,c])=>[`<div class="blob sm" style="background:${c}"></div>`,n,n]),'Tap a colour to hear its name.',{lang:'en'})],
+  opp:()=>[Lg('Opposites',OPP.map(([a,b])=>['',`${a} ↔ ${b}`,`${a}, ${b}`]),'Tap to hear each pair.',{lang:'en'})],
+  isare:()=>[Ln('Is or are?',`<p>Use <b>is</b> for <b>one</b>. Use <b>are</b> for <b>more than one</b>.</p><p class="lcenter">🐱 The cat <b>is</b> happy.<br>🐱🐱 The cats <b>are</b> happy.</p><p><b>She</b>, <b>he</b> → is &nbsp;·&nbsp; <b>They</b>, <b>we</b> → are</p>`,'Use is for one. Use are for more than one. The cat is happy. The cats are happy.',{}),].map(x=>Object.assign(x,{lang:'en'})),
+  numbers:()=>[Lg('Numbers',Array.from({length:10},(_,i)=>Y===1?i+1:i+11).map(n=>[`<span class="lbig">${n}</span>`,NUMW[n],NUMW[n]]),'Tap a number to hear it.',{lang:'en'})],
+  bunyi:()=>[Lg('Animal sounds',BUNYI.map(([a,e,s])=>[e,`${a}: "${s}"`,`The ${a} says ${s}`]),'Tap an animal to hear it.',{lang:'en'})],
+  family:()=>[Lg('My family',FAMILY.map(([q,a,e])=>[e,a,a]),'Tap to hear each family word.',{lang:'en'})],
+  verbs:()=>[Lg('Action words',VERBS.map(([v,e])=>[e,v,v]),'Tap to hear each action word.',{lang:'en'})],
+  days:()=>[Lg('Days of the week',DAYS.map((d,i)=>[`<span class="lbig">${i+1}</span>`,d,d]),'There are seven days in a week.',{lang:'en'})],
+  prep:()=>[Lg('Where is the ball?',PREP.map(k=>[prep(k),k,'The ball is '+k]),'Tap each picture.',{lang:'en',wide:1})],
+  deria:()=>[Lg('Lima deria',[['👀','mata · melihat','mata untuk melihat'],['👂','telinga · mendengar','telinga untuk mendengar'],['👃','hidung · menghidu','hidung untuk menghidu'],['👅','lidah · merasa','lidah untuk merasa'],['✋','kulit · menyentuh','kulit untuk menyentuh']],'Kita ada lima deria. Ketik untuk dengar.')],
+  hidup:()=>[Ln('Ciri benda hidup',`<p>Benda hidup:</p><ul class="lsteps"><li>bernafas</li><li>makan dan minum</li><li>membesar</li><li>bergerak</li><li>membiak</li></ul><p>Batu, kereta dan buku tidak boleh melakukan semua ini, jadi ia <b>bukan benda hidup</b>.</p>`,'Benda hidup bernafas, makan dan minum, membesar, bergerak dan membiak.'),Lg('Contoh',[...BIN.hidup.A.slice(0,4).map(([n,e])=>[e,`${n} · hidup`,`${n}, benda hidup`]),...BIN.hidup.B.slice(0,4).map(([n,e])=>[e,`${n} · bukan hidup`,`${n}, bukan benda hidup`])],'Ketik untuk dengar.')],
+  apung:()=>[Lg('Tenggelam atau terapung?',[...BIN.apung.A.slice(0,4).map(([n,e])=>[e,`${n} · tenggelam`,`${n}, tenggelam`]),...BIN.apung.B.slice(0,4).map(([n,e])=>[e,`${n} · terapung`,`${n}, terapung`])],'Benda berat seperti batu dan besi biasanya tenggelam. Benda ringan seperti daun dan kayu terapung.')],
+  magnet:()=>[Lg('Magnet menarik besi',[...BIN.magnet.A.slice(0,4).map(([n,e])=>[e,`${n} · ditarik`,`${n}, ditarik magnet`]),...BIN.magnet.B.slice(0,4).map(([n,e])=>[e,`${n} · tidak ditarik`,`${n}, tidak ditarik magnet`])],'Magnet menarik benda yang diperbuat daripada besi atau keluli.')],
+  telur:()=>[Lg('Bertelur atau beranak?',[...BIN.telur.A.slice(0,4).map(([n,e])=>[e,`${n} · bertelur`,`${n}, bertelur`]),...BIN.telur.B.slice(0,4).map(([n,e])=>[e,`${n} · beranak`,`${n}, beranak`])],'Burung, reptilia dan kebanyakan ikan bertelur. Mamalia beranak dan menyusukan anaknya.')],
+  serap:()=>[Lg('Menyerap air?',[...BIN.serap.A.slice(0,4).map(([n,e])=>[e,`${n} · menyerap`,`${n}, menyerap air`]),...BIN.serap.B.slice(0,4).map(([n,e])=>[e,`${n} · tidak menyerap`,`${n}, tidak menyerap air`])],'Kain, kertas dan span menyerap air. Plastik, kaca dan besi tidak menyerap air.')],
+  cahaya:()=>[Lg('Sumber cahaya',[...BIN.cahaya.A.map(([n,e])=>[e,n,`${n}, sumber cahaya`])],'Sumber cahaya ialah benda yang mengeluarkan cahaya sendiri.')],
+  makan:()=>[Lg('Makanan haiwan',[['🐄','Herbivor','Herbivor makan tumbuhan sahaja, contohnya lembu'],['🐯','Karnivor','Karnivor makan daging, contohnya harimau'],['🐻','Omnivor','Omnivor makan tumbuhan dan daging, contohnya beruang']],'Ketik untuk dengar.'),Lg('Contoh lain',MAKAN.map(([n,e,k])=>[e,`${n} · ${({H:'herbivor',K:'karnivor',O:'omnivor'})[k]}`,`${n}, ${({H:'herbivor',K:'karnivor',O:'omnivor'})[k]}`]),'')],
+  kitar:()=>KITAR.slice(0,3).map(([n,e,p])=>Ln(`Kitaran hidup ${n} ${e}`,`${chips(p,-1)}<p class="lcenter">${p.join(' → ')}</p>`,`Kitaran hidup ${n}: ${p.join(', ')}.`)),
+  tumbuhan:()=>[Ln('Bahagian tumbuhan',`<div class="lcenter">${plant('')}</div><ul class="lsteps"><li><b>Akar</b> menyerap air dari tanah.</li><li><b>Batang</b> menyokong tumbuhan.</li><li><b>Daun</b> membuat makanan.</li><li><b>Bunga</b> menjadi buah.</li><li><b>Buah</b> mengandungi biji benih.</li></ul>`,'Akar menyerap air. Batang menyokong tumbuhan. Daun membuat makanan. Bunga menjadi buah. Buah mengandungi biji benih.')],
+  cuaca:()=>[Lg('Jenis cuaca',CUACA.map(([e,c])=>[e,c,c]),'Ketik untuk dengar.')],
+  bahan:()=>[Lg('Asal bahan',BAHAN.map(([n,e,s])=>[e,`${n} ← ${s}`,`${n} datang daripada ${s}`]),'Ketik untuk dengar.')],
+  gigi:()=>[Lg('Jenis gigi',[['✂️','kacip · memotong','gigi kacip untuk memotong'],['🍗','taring · mengoyak','gigi taring untuk mengoyak'],['🥜','geraham · mengunyah','gigi geraham untuk mengunyah']],'Ketik untuk dengar.'),Ln('Jaga gigi',`<ul class="lsteps"><li>Berus gigi sekurang-kurangnya <b>2 kali sehari</b>.</li><li>Kurangkan gula-gula dan minuman manis.</li><li>Jumpa doktor gigi secara berkala.</li></ul><p><b>Gigi susu</b> akan tanggal dan diganti oleh <b>gigi kekal</b>.</p>`,'Berus gigi sekurang-kurangnya dua kali sehari. Kurangkan gula-gula.')],
+  hij:()=>[Lg('Huruf hijaiyah',(Y===1?HIJ.slice(0,14):HIJ).map(([l,n])=>[`<span class="ar-l">${l}</span>`,n,n]),'Ketik setiap huruf untuk dengar namanya.')],
+  hijr:()=>LES.hij(),
+  jawi:()=>[Lg('Huruf tambahan Jawi',JAWI6.map(([l,n])=>[`<span class="ar-l">${l}</span>`,n,n]),'Jawi ada enam huruf tambahan yang tiada dalam huruf hijaiyah.')],
+  jawiw:()=>[Lg('Baca Jawi',JAWIW.filter(w=>w[2]<=Y).slice(0,12).map(([j,r])=>[`<span class="ar-w">${j}</span>`,r,r]),'Ketik untuk dengar bacaan.')],
+  rislam:()=>[Ln('Rukun Islam',`<ol class="lsteps">${RISLAM.map(x=>`<li>${x}</li>`).join('')}</ol>`,'Rukun Islam ada lima. '+RISLAM.join('. '))],
+  riman:()=>[Ln('Rukun Iman',`<ol class="lsteps">${RIMAN.map(x=>`<li>${x}</li>`).join('')}</ol>`,'Rukun Iman ada enam. '+RIMAN.join('. '))],
+  wuduk:()=>[Ln('Rukun wuduk',`<ol class="lsteps">${WUDUK.map(x=>`<li>${x}</li>`).join('')}<li>Tertib (ikut urutan)</li></ol>`,'Rukun wuduk: '+WUDUK.join('. ')+'. Tertib.')],
+  sopan:()=>[Lg('Kata-kata sopan',[['🎁','Terima kasih','terima kasih, bila menerima sesuatu'],['🙏','Minta maaf','minta maaf, bila membuat salah'],['🤲','Tolong','tolong, bila meminta bantuan'],['🚶','Tumpang lalu','tumpang lalu, bila lalu di hadapan orang'],['🏆','Tahniah','tahniah, bila orang berjaya'],['🌅','Selamat pagi','selamat pagi, bila berjumpa orang pada waktu pagi']],'Ketik untuk dengar bila perkataan ini digunakan.')],
+  murni:()=>[Lg('Nilai murni',[['🤝','Tolong-menolong','tolong-menolong'],['😊','Baik hati','baik hati'],['🙋','Jujur','jujur, bercakap benar'],['🧹','Bersih','menjaga kebersihan'],['👂','Hormat','hormat kepada guru dan ibu bapa'],['🍛','Tidak membazir','tidak membazir']],'Ketik untuk dengar.')],
+  doa:()=>[Lg('Doa harian',DOA.map(([q,e,a])=>[e,a,a]),'Kita berdoa sebelum dan selepas melakukan sesuatu. Ketik untuk dengar.')],
+  solat:()=>[Ln('Solat fardu lima waktu',`<table class="ltab"><tr><th>Waktu</th><th>Rakaat</th></tr>${SOLAT.map(([n,r])=>`<tr><td>${n}</td><td>${r}</td></tr>`).join('')}</table>`,'Solat fardu lima waktu: Subuh dua rakaat, Zohor empat, Asar empat, Maghrib tiga, Isyak empat.')],
+  nabi:()=>[Ln('Kenali Nabi Muhammad SAW',`<ul class="lsteps">${NABI.map(([q,a])=>`<li>${q} <b>${a}</b>.</li>`).join('')}</ul>`,NABI.map(([q,a])=>q+' '+a).join('. '))],
+  raya:()=>[Lg('Perayaan di Malaysia',RAYA.map(([x,e,a])=>[e,a,`${a}, dengan ${x}`]),'Malaysia ada banyak perayaan. Ketik untuk dengar.')]
+};
+let LS=null;
+function learn(sid,tid){
+  const s=SUBJ.find(x=>x.id===sid),p=prof();if(!p||!s)return go(home);music(sid);
+  const t=s.t[Y].find(x=>x[0]===tid);const sl=(LES[tid]?LES[tid]():[Ln(t[1],`<p>${t[2]}</p>`)]);LS={sid,tid,sl,i:0};
+  const show=()=>{const x=LS.sl[LS.i],last=LS.i===LS.sl.length-1,en=x.lang==='en';let body='';
+    if(x.t==='note')body=`<div class="lnote">${x.html}</div>`;
+    if(x.t==='grid')body=`${x.intro?`<p class="lintro">${esc(x.intro)}</p>`:''}<div class="lgrid${x.wide?' wide':''}">${x.items.map((it,i)=>`<button class="lcard" data-i="${i}">${it[0]?`<span class="lvis">${it[0]}</span>`:''}<b>${esc(it[1])}</b></button>`).join('')}</div>`;
+    if(x.t==='sifir')body=`<div class="seg" role="group">${x.nums.map(n=>`<button data-n="${n}" aria-pressed="false">Sifir ${n}</button>`).join('')}</div><div class="sifir" id="sf"></div>`;
+    app.innerHTML=`<div class="gtop"><button class="btn alt sm" id="ex">← Keluar</button><span class="tag">Belajar · ${esc(t[1])}</span><div class="dots">${LS.sl.map((_,i)=>`<i class="${i<LS.i?'d':i===LS.i?'c':''}"></i>`).join('')}</div></div>
+    <h2>${esc(x.title)}</h2><div class="card pad1 lbody">${body}</div>
+    <div class="kbar">${char(s.ch,'happy',72)}<div class="bub">${last?(en?'Ready? Let\'s try the quiz!':'Dah faham? Jom cuba ujian!'):(en?'Tap the cards to listen.':'Ketik kad untuk dengar.')}</div></div>
+    <div class="row c" style="margin-top:14px">${LS.i>0?'<button class="btn alt" id="pv">← Sebelum</button>':''}${last?'<button class="btn" id="qz">Mula ujian</button>':'<button class="btn" id="nx">Seterusnya →</button>'}</div>`;
+    $('#ex').onclick=()=>go(()=>topics(sid));
+    const pv=$('#pv');if(pv)pv.onclick=()=>{LS.i--;show()};
+    const nx=$('#nx');if(nx)nx.onclick=()=>{LS.i++;window.scrollTo(0,0);show()};
+    const qz=$('#qz');if(qz)qz.onclick=()=>go(()=>start(sid,tid));
+    app.querySelectorAll('.lcard').forEach(b=>b.onclick=()=>{const it=x.items[+b.dataset.i];b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');say(it[2]||it[1],x.lang)});
+    app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-n]').forEach(z=>z.setAttribute('aria-pressed',z===b));const n=+b.dataset.n;
+      $('#sf').innerHTML=Array.from({length:10},(_,i)=>`<button class="lcard sm" data-s="${n}x${i+1}"><b>${n} × ${i+1} = ${n*(i+1)}</b></button>`).join('');
+      $('#sf').querySelectorAll('.lcard').forEach(c=>c.onclick=()=>{const[a,bb]=c.dataset.s.split('x');say(`${a} darab ${bb}, ${a*bb}`)})});
+    const f=app.querySelector('[data-n]');if(f)f.click();
+    if(last){p.learned=p.learned||{};p.learned[tkey(sid,tid)]=1;save()}
+    say(x.say||x.intro||x.title,x.lang)};
+  show();
+}
 const PRAISE={ms:['Bagus!','Hebat!','Pandai!','Betul!','Syabas!'],en:['Great job!','Well done!','Excellent!','Super!','You got it!']};
 const BADGES=[
   ['pertama','Bintang Pertama','Kumpul bintang pertama','kiki','#ff6b4a',s=>s.total>=1],
@@ -549,9 +773,9 @@ function map(){
 function topics(sid){
   const s=SUBJ.find(x=>x.id===sid),p=prof();if(!p||!s)return go(home);music(sid);
   app.innerHTML=`<section class="sband" style="--c:${s.c}"><div class="kk">${char(s.ch,'wow',120)}</div><div><h2>${s.name} · Tahun ${Y}</h2><div class="bub">${esc(s.hi)}</div></div></section>
-  <div class="tops">${s.t[Y].map(t=>{const r=p.topics[tkey(sid,t[0])]||{};return`<button class="top" data-t="${t[0]}">${t[3]?`<i class="tag">${t[3]}</i>`:''}<b>${t[1]}</b><span>${t[2]}</span>${stars(r.stars||0)}</button>`}).join('')}</div>
+  <div class="tops">${s.t[Y].map(t=>{const r=p.topics[tkey(sid,t[0])]||{},ld=(p.learned||{})[tkey(sid,t[0])];return`<div class="top" data-t="${t[0]}">${t[3]?`<i class="tag">${t[3]}</i>`:''}<b>${t[1]}</b><span>${t[2]}</span><div class="trow">${stars(r.stars||0)}${ld?'<i class="ldone">Dah belajar</i>':''}</div><div class="tbtn"><button class="btn alt sm tl" data-t="${t[0]}">Belajar</button><button class="btn sm tp" data-t="${t[0]}">Main</button></div></div>`}).join('')}</div>
   <div class="row" style="margin-top:20px"><button class="btn alt sm" id="bk">← Peta pulau</button></div>`;
-  app.querySelectorAll('.top').forEach(b=>b.onclick=()=>go(()=>start(sid,b.dataset.t)));
+  app.querySelectorAll('.tp').forEach(b=>b.onclick=()=>go(()=>start(sid,b.dataset.t)));app.querySelectorAll('.tl').forEach(b=>b.onclick=()=>go(()=>learn(sid,b.dataset.t)));
   $('#bk').onclick=()=>go(map);
 }
 const FLAME='<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 1-9z" fill="#ffe27a"/><path d="M12 11c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 1-3 2-4 0 1 1 1 1 1-.5-1-.3-2 0-3z" fill="#fff"/></svg>';
